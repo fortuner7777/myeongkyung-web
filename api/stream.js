@@ -21,11 +21,48 @@ function isAllowedRequest(req) {
   return false;
 }
 
+const RATE_WINDOW_MS = 10 * 60 * 1000; // 10분
+const RATE_MAX_REQUESTS = 20;          // IP당 10분 최대 20회
+const ipHits = new Map();
+
+function getClientIp(req) {
+  const xff = req.headers['x-forwarded-for'];
+  if (typeof xff === 'string' && xff.trim()) {
+    return xff.split(',')[0].trim();
+  }
+  return req.socket?.remoteAddress || 'unknown';
+}
+
+function checkRateLimit(ip) {
+  const now = Date.now();
+  // 오래된 엔트리 정리 (메모리 누수 방지)
+  if (ipHits.size > 500) {
+    for (const [k, stamps] of ipHits.entries()) {
+      const fresh = stamps.filter((t) => now - t < RATE_WINDOW_MS);
+      if (fresh.length === 0) ipHits.delete(k);
+      else ipHits.set(k, fresh);
+    }
+  }
+  const recent = (ipHits.get(ip) || []).filter((t) => now - t < RATE_WINDOW_MS);
+  if (recent.length >= RATE_MAX_REQUESTS) {
+    ipHits.set(ip, recent);
+    return false;
+  }
+  recent.push(now);
+  ipHits.set(ip, recent);
+  return true;
+}
+
 module.exports = async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method Not Allowed' });
 
   if (!isAllowedRequest(req)) {
     return res.status(403).json({ error: '허용되지 않은 출처의 요청입니다.' });
+  }
+
+  const clientIp = getClientIp(req);
+  if (!checkRateLimit(clientIp)) {
+    return res.status(429).json({ error: '요청이 너무 많습니다. 잠시 후 다시 시도해 주세요.' });
   }
 
   try {
@@ -51,7 +88,7 @@ module.exports = async function handler(req, res) {
     const payload = {
       system_instruction: { parts: [{ text: systemPrompt }] },
       contents: [{ parts: [{ text: prompt }] }],
-      generationConfig: { temperature: 0.6, maxOutputTokens: 8000 }
+      generationConfig: { temperature: 0.6, maxOutputTokens: 2400 }
     };
 
     const response = await fetch(url, {

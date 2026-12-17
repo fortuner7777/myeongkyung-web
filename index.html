@@ -1088,12 +1088,121 @@
 <script>
   const GAS_API_URL = "https://script.google.com/macros/s/AKfycbycYMPdUJWF_BzkCOPpmsplCgRXG9c0511ajIFgQC3qe-Ar8XAZ98yD41zmtjffhMbc2A/exec"; 
   const EMBLEM_SRC = "/assets/myeongkyung-emblem.svg";
+  const FORTUNE_CACHE_KEY = "mk_fortune_cache_v1";
+  const SAJU_CACHE_KEY = "mk_saju_cache_v1";
+  const DAILY_USAGE_KEY = "mk_daily_fortune_usage";
+  const FORTUNE_CACHE_TTL_MS = 7 * 24 * 60 * 60 * 1000;  // 7일
+  const SAJU_CACHE_TTL_MS = 30 * 24 * 60 * 60 * 1000;    // 30일
+  const MAX_FORTUNE_CACHE_ITEMS = 20;
+  const MAX_SAJU_CACHE_ITEMS = 10;
+  const MAX_DAILY_FORTUNE_CALLS = 12;
+
   let currentLoadedSajuKey = "";
   let currentTextForAI = "";
   let isSharing = false;
+  let isRequestingFortune = false;
   
   let freeChatCount = parseInt(localStorage.getItem('mk_freeChatCount') || '0', 10);
   const MAX_FREE_CHAT = 3;
+
+  function getTodayStr() {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  }
+
+  function readJsonCache(storageKey) {
+    try {
+      const raw = localStorage.getItem(storageKey);
+      return raw ? JSON.parse(raw) : {};
+    } catch {
+      return {};
+    }
+  }
+
+  function writeJsonCache(storageKey, obj, maxItems) {
+    try {
+      const entries = Object.entries(obj).sort((a, b) => (b[1]?.ts || 0) - (a[1]?.ts || 0)).slice(0, maxItems);
+      localStorage.setItem(storageKey, JSON.stringify(Object.fromEntries(entries)));
+    } catch {
+      // ignore quota errors
+    }
+  }
+
+  function getCachedSaju(key) {
+    const cache = readJsonCache(SAJU_CACHE_KEY);
+    const entry = cache[key];
+    if (entry && Date.now() - (entry.ts || 0) < SAJU_CACHE_TTL_MS && entry.html && entry.textForAI) {
+      return entry;
+    }
+    return null;
+  }
+
+  function setCachedSaju(key, sajuResult) {
+    if (!sajuResult || !sajuResult.html || !sajuResult.textForAI) return;
+    const cache = readJsonCache(SAJU_CACHE_KEY);
+    cache[key] = { html: sajuResult.html, textForAI: sajuResult.textForAI, ts: Date.now() };
+    writeJsonCache(SAJU_CACHE_KEY, cache, MAX_SAJU_CACHE_ITEMS);
+  }
+
+  function getCachedFortune(cacheKey) {
+    const cache = readJsonCache(FORTUNE_CACHE_KEY);
+    const entry = cache[cacheKey];
+    if (entry && Date.now() - (entry.ts || 0) < FORTUNE_CACHE_TTL_MS && entry.text) {
+      return entry;
+    }
+    return null;
+  }
+
+  function setCachedFortune(cacheKey, value) {
+    const cache = readJsonCache(FORTUNE_CACHE_KEY);
+    cache[cacheKey] = { ...value, ts: Date.now() };
+    writeJsonCache(FORTUNE_CACHE_KEY, cache, MAX_FORTUNE_CACHE_ITEMS);
+  }
+
+  function getDailyFortuneCount() {
+    const today = getTodayStr();
+    const usage = readJsonCache(DAILY_USAGE_KEY);
+    return usage.date === today ? (parseInt(usage.count, 10) || 0) : 0;
+  }
+
+  function incrementDailyFortuneCount() {
+    const today = getTodayStr();
+    const nextCount = getDailyFortuneCount() + 1;
+    try {
+      localStorage.setItem(DAILY_USAGE_KEY, JSON.stringify({ date: today, count: nextCount }));
+    } catch {}
+  }
+
+  async function ensureSajuData(data, key, showTable) {
+    const sajuBox = document.getElementById('sajuTableBox');
+    if (currentLoadedSajuKey === key && currentTextForAI) {
+      if (showTable && sajuBox.innerHTML) sajuBox.style.display = 'block';
+      return;
+    }
+    const cached = getCachedSaju(key);
+    if (cached) {
+      if (showTable) {
+        sajuBox.style.display = 'block';
+        sajuBox.innerHTML = cached.html;
+      }
+      currentTextForAI = cached.textForAI;
+      currentLoadedSajuKey = key;
+      return;
+    }
+    if (showTable) {
+      sajuBox.style.display = 'block';
+      sajuBox.innerHTML = `<div class="text-center mystic-loading py-3">사주 원국을 도출하는 중입니다...</div>`;
+    }
+    data.action = "getSajuData";
+    const sajuResult = await callGasApi(data);
+    if (showTable) {
+      sajuBox.style.display = 'block';
+      sajuBox.innerHTML = sajuResult.html;
+    }
+    currentTextForAI = sajuResult.textForAI;
+    currentLoadedSajuKey = key;
+    setCachedSaju(key, sajuResult);
+  }
 
   function setCalendarType(val, skipReset) {
     const normalized = val === 'lunar' ? 'lunar' : 'solar';
@@ -1276,24 +1385,104 @@
     const data = getFormData(); if(!data) return;
     const key = `${data.name}_${data.gender}_${data.date}_${data.time}_${data.calendar}_${data.unknownTime}`;
     const sajuBox = document.getElementById('sajuTableBox');
-    if (currentLoadedSajuKey !== key) {
-      sajuBox.style.display = 'block'; sajuBox.innerHTML = `<div class="text-center mystic-loading py-3">사주 원국을 도출하는 중입니다...</div>`;
-      try { 
-        data.action = "getSajuData"; 
-        const sajuResult = await callGasApi(data); 
-        sajuBox.innerHTML = sajuResult.html; 
-        currentTextForAI = sajuResult.textForAI; 
-        currentLoadedSajuKey = key; 
-      } 
-      catch(err) { sajuBox.innerHTML = `<div class="text-center text-danger py-3">통신 오류가 발생했습니다.</div>`; }
-    } else { sajuBox.style.opacity = 0; setTimeout(() => sajuBox.style.opacity = 1, 100); }
+    if (currentLoadedSajuKey !== key || !sajuBox.innerHTML) {
+      try {
+        await ensureSajuData(data, key, true);
+      } catch(err) {
+        sajuBox.innerHTML = `<div class="text-center text-danger py-3">통신 오류가 발생했습니다.</div>`;
+      }
+    } else {
+      sajuBox.style.display = 'block';
+      sajuBox.style.opacity = 0;
+      setTimeout(() => sajuBox.style.opacity = 1, 100);
+    }
+  }
+
+  function renderFortuneResult(data, category, fullText, product, matchedElement, fromCache) {
+    const streamTextDiv = document.getElementById('streamText');
+    const productContainer = document.getElementById('productCardContainer');
+
+    let displayTxt = fullText.replace(/\[\s*용신\s*:\s*[목화토금수]\s*\]/g, "");
+    let cleaned = cleanMarkdownAndEmoji(displayTxt);
+    cleaned = cleaned.replace(/(\s+(첫째,|둘째,|셋째,|넷째,|다섯째,|\d+\.\s+))/g, '\n\n$1');
+
+    let rawParagraphs = cleaned.split(/\n+/);
+    let formattedHtml = fromCache
+      ? `<div style="font-family: 'Noto Sans KR', sans-serif; font-size: 0.78rem; color: #7b756f; background: #f6f3ed; border: 1px solid #e8e3da; border-radius: 6px; padding: 7px 12px; margin-bottom: 18px; text-align: center;">저장된 풀이 결과를 즉시 불러왔습니다. (동일 사주·메뉴 재조회)</div>`
+      : "";
+
+    rawParagraphs.forEach(para => {
+      if (para.trim().length > 0) {
+        formattedHtml += `<p>${escapeHtml(para.trim())}</p>`;
+      }
+    });
+    streamTextDiv.innerHTML = formattedHtml;
+
+    let productCardHtml = "";
+    const safeAffiliateUrl = product ? safeUrl(product.affiliateUrl) : "";
+    const safeImageUrl = product ? safeUrl(product.imageUrl) : "";
+    if (product && safeAffiliateUrl) {
+      let talismanTitle = "";
+      let talismanDesc = "";
+
+      if (matchedElement === 'MOK') {
+        talismanTitle = "생기와 성장의 기운, 목(木)"; talismanDesc = "현재 사주에 막힌 운의 활로를 뚫고 시작하는 힘이 부족합니다. 이 아이템을 곁에 두어 뻗어나가는 성장의 발판이자 부적으로 삼아보세요.";
+      } else if (matchedElement === 'HWA') {
+        talismanTitle = "열정과 확장의 기운, 화(火)"; talismanDesc = "어두운 운로를 밝히고 사람을 끌어당길 기운이 절실한 시기입니다. 당신의 숨겨진 매력과 운기를 증폭시켜 줄 강력한 매개체로 활용해 보세요.";
+      } else if (matchedElement === 'TO') {
+        talismanTitle = "안정과 포용의 기운, 토(土)"; talismanDesc = "흔들리는 상황 속에서 중심을 잡아줄 든든한 기운이 필요합니다. 재물과 좋은 인연이 흩어지지 않도록 지켜주는 단단한 울타리가 되어줄 것입니다.";
+      } else if (matchedElement === 'GEUM') {
+        talismanTitle = "결실과 맺음의 기운, 금(金)"; talismanDesc = "흐지부지되는 일들을 끊어내고 확실한 결실(재물)을 쥐어짜낼 기운이 가장 시급합니다. 재물을 끌어당기는 실질적인 부적으로 곁에 두시길 권합니다.";
+      } else {
+        talismanTitle = "지혜와 유연함의 기운, 수(水)"; talismanDesc = "정체된 운의 흐름을 유연하게 풀고 상황을 반전시킬 지혜가 필요합니다. 메마른 사주를 적셔주는 생명수처럼 당신의 운로를 부드럽게 열어줄 것입니다.";
+      }
+
+      productCardHtml = `
+        <div style="margin-top: 32px; padding: 24px 18px; background: #ffffff; border: 1px solid #e8e3da; border-radius: 12px; text-align: center; box-shadow: 0 4px 15px rgba(0,0,0,0.03);">
+          <div style="font-size: 0.78rem; color: #b89763; font-family: 'Noto Sans KR', sans-serif; letter-spacing: 1px; margin-bottom: 8px; font-weight: 600;">명경 1:1 맞춤 비방(祕方)</div>
+          <div style="font-family: 'Nanum Myeongjo', serif; font-weight: 800; font-size: 1.12rem; color: #1f1d1c; margin-bottom: 12px; line-height: 1.4;">
+            ${escapeHtml(data.name)}님에게 지금 가장 필요한<br><span style="color: #8c3b30;">${talismanTitle}</span>
+          </div>
+          <div style="font-size: 0.88rem; color: #4a4643; line-height: 1.6; word-break: keep-all; margin-bottom: 18px; padding: 0 8px;">${talismanDesc}</div>
+          ${safeImageUrl ? `<img src="${escapeHtml(safeImageUrl)}" alt="개운 아이템" style="max-width: 100%; height: 200px; object-fit: cover; border-radius: 8px; margin-bottom: 14px; box-shadow: 0 2px 8px rgba(0,0,0,0.08);">` : ''}
+          <div style="font-family: 'Noto Sans KR', sans-serif; font-weight: 600; font-size: 0.94rem; margin-bottom: 18px; color: #1f1d1c; line-height: 1.4;">${escapeHtml(product.productName)}</div>
+          <a href="${escapeHtml(safeAffiliateUrl)}" target="_blank" rel="noopener noreferrer" style="display: block; background: #36312f; color: #fff; text-decoration: none; padding: 13px 0; border-radius: 8px; font-weight: 600; font-size: 0.94rem;">나만의 개운 부적 확인하기 ➔</a>
+          <div style="font-size: 0.72rem; color: #a39d96; margin-top: 14px; line-height: 1.4;">본 추천은 네이버 쇼핑 커넥트 활동의 일환으로<br>일정액의 수수료를 제공받을 수 있습니다.</div>
+        </div>`;
+    }
+
+    const shareHtml = `
+      <div style="margin-top: 14px;">
+        <button type="button" id="shareResultBtn" style="display: flex; align-items: center; justify-content: center; gap: 8px; background: #FEE500; color: #191919; font-weight: 700; text-decoration: none; padding: 13px; border-radius: 8px; font-size: 0.94rem; font-family: 'Noto Sans KR', sans-serif; width: 100%; border: none; cursor: pointer; min-height: 46px;">
+          <svg viewBox="0 0 32 32" width="20" height="20" xmlns="http://www.w3.org/2000/svg"><path d="M16 4.64c-6.96 0-12.64 4.48-12.64 10.08 0 3.52 2.16 6.64 5.44 8.48l-1.12 4.16c-.16.56.48 1.04.96.72l4.8-3.2c.8.24 1.68.32 2.56.32 6.96 0 12.64-4.48 12.64-10.08S22.96 4.64 16 4.64z" fill="#191919"/></svg>
+          친구에게 카카오톡으로 공유하기
+        </button>
+      </div>
+    `;
+
+    productContainer.innerHTML = productCardHtml + shareHtml;
+    const shareResultBtn = document.getElementById('shareResultBtn');
+    if (shareResultBtn) {
+      shareResultBtn.addEventListener('click', () => shareKakao(category, data.name));
+    }
   }
 
   async function requestFortune(category) {
+    if (isRequestingFortune) return;
     const data = getFormData(); if(!data) return;
+
+    const currentYear = new Date().getFullYear();
+    const key = `${data.name}_${data.gender}_${data.date}_${data.time}_${data.calendar}_${data.unknownTime}`;
+    const fortuneCacheKey = `${key}_${category}_${currentYear}`;
+    const cachedFortune = getCachedFortune(fortuneCacheKey);
+
+    if (!cachedFortune && getDailyFortuneCount() >= MAX_DAILY_FORTUNE_CALLS) {
+      Swal.fire('일일 무료 한도 안내', `오늘의 무료 심층 풀이 한도(${MAX_DAILY_FORTUNE_CALLS}회)를 모두 사용하셨습니다.<br><br>이미 확인하신 풀이는 언제든 다시 보실 수 있으며, 한도는 내일 자정에 초기화됩니다.`, 'info');
+      return;
+    }
+
     const resultBox = document.getElementById('resultTextContainer');
-    
-    resultBox.style.display = 'block'; 
+    resultBox.style.display = 'block';
     resultBox.innerHTML = `
       <div class="result-title">[${category} 심층 풀이]</div>
       <div id="streamText" style="word-break: break-all; overflow-wrap: break-word;">
@@ -1304,24 +1493,23 @@
       <div id="productCardContainer"></div>
     `;
     resultBox.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    
-    const key = `${data.name}_${data.gender}_${data.date}_${data.time}_${data.calendar}_${data.unknownTime}`;
+
+    isRequestingFortune = true;
     try {
-      if (currentLoadedSajuKey !== key) {
-        data.action = "getSajuData"; 
-        const sajuResult = await callGasApi(data); 
-        document.getElementById('sajuTableBox').style.display = 'block';
-        document.getElementById('sajuTableBox').innerHTML = sajuResult.html; 
-        currentTextForAI = sajuResult.textForAI; 
-        currentLoadedSajuKey = key; 
+      await ensureSajuData(data, key, true);
+      if (cachedFortune) {
+        renderFortuneResult(data, category, cachedFortune.text, cachedFortune.product, cachedFortune.matchedElement, true);
+        return;
       }
-      await startStreamingFortune(data, category);
+      await startStreamingFortune(data, category, fortuneCacheKey);
     } catch(err) {
       document.getElementById('streamText').innerHTML = `<div class="text-center text-danger">통신 오류가 발생했습니다.</div>`;
+    } finally {
+      isRequestingFortune = false;
     }
   }
 
-  async function startStreamingFortune(data, category) {
+  async function startStreamingFortune(data, category, fortuneCacheKey) {
     const streamTextDiv = document.getElementById('streamText');
     const productContainer = document.getElementById('productCardContainer');
     productContainer.innerHTML = "";
@@ -1349,6 +1537,11 @@
         body: JSON.stringify({ systemPrompt, prompt })
       });
       const json = await response.json();
+
+      if (response.status === 429) {
+        streamTextDiv.innerHTML = `<div style="color:#8c3b30; text-align:center;">${escapeHtml(json.error || '요청이 너무 많습니다. 잠시 후 다시 시도해 주세요.')}</div>`;
+        return;
+      }
       
       if (json.text) {
         let fullText = json.text;
@@ -1367,20 +1560,6 @@
           targetElement = els[Math.floor(Math.random() * els.length)];
         }
         
-        let displayTxt = fullText.replace(/\[\s*용신\s*:\s*[목화토금수]\s*\]/g, "");
-        let cleaned = cleanMarkdownAndEmoji(displayTxt);
-        cleaned = cleaned.replace(/(\s+(첫째,|둘째,|셋째,|넷째,|다섯째,|\d+\.\s+))/g, '\n\n$1');
-
-        let rawParagraphs = cleaned.split(/\n+/);
-        let formattedHtml = "";
-
-        rawParagraphs.forEach(para => {
-          if (para.trim().length > 0) {
-            formattedHtml += `<p>${escapeHtml(para.trim())}</p>`;
-          }
-        });
-        streamTextDiv.innerHTML = formattedHtml;
-        
         let matchedElement = targetElement;
         let product = await callGasApi({ action: "getAffiliateProduct", elementKey: targetElement });
         if (!product || !product.affiliateUrl) {
@@ -1393,54 +1572,10 @@
             }
           }
         }
-        
-        let productCardHtml = "";
-        const safeAffiliateUrl = product ? safeUrl(product.affiliateUrl) : "";
-        const safeImageUrl = product ? safeUrl(product.imageUrl) : "";
-        if (product && safeAffiliateUrl) {
-          let talismanTitle = "";
-          let talismanDesc = "";
-          
-          if (matchedElement === 'MOK') {
-            talismanTitle = "생기와 성장의 기운, 목(木)"; talismanDesc = "현재 사주에 막힌 운의 활로를 뚫고 시작하는 힘이 부족합니다. 이 아이템을 곁에 두어 뻗어나가는 성장의 발판이자 부적으로 삼아보세요.";
-          } else if (matchedElement === 'HWA') {
-            talismanTitle = "열정과 확장의 기운, 화(火)"; talismanDesc = "어두운 운로를 밝히고 사람을 끌어당길 기운이 절실한 시기입니다. 당신의 숨겨진 매력과 운기를 증폭시켜 줄 강력한 매개체로 활용해 보세요.";
-          } else if (matchedElement === 'TO') {
-            talismanTitle = "안정과 포용의 기운, 토(土)"; talismanDesc = "흔들리는 상황 속에서 중심을 잡아줄 든든한 기운이 필요합니다. 재물과 좋은 인연이 흩어지지 않도록 지켜주는 단단한 울타리가 되어줄 것입니다.";
-          } else if (matchedElement === 'GEUM') {
-            talismanTitle = "결실과 맺음의 기운, 금(金)"; talismanDesc = "흐지부지되는 일들을 끊어내고 확실한 결실(재물)을 쥐어짜낼 기운이 가장 시급합니다. 재물을 끌어당기는 실질적인 부적으로 곁에 두시길 권합니다.";
-          } else {
-            talismanTitle = "지혜와 유연함의 기운, 수(水)"; talismanDesc = "정체된 운의 흐름을 유연하게 풀고 상황을 반전시킬 지혜가 필요합니다. 메마른 사주를 적셔주는 생명수처럼 당신의 운로를 부드럽게 열어줄 것입니다.";
-          }
 
-          productCardHtml = `
-            <div style="margin-top: 32px; padding: 24px 18px; background: #ffffff; border: 1px solid #e8e3da; border-radius: 12px; text-align: center; box-shadow: 0 4px 15px rgba(0,0,0,0.03);">
-              <div style="font-size: 0.78rem; color: #b89763; font-family: 'Noto Sans KR', sans-serif; letter-spacing: 1px; margin-bottom: 8px; font-weight: 600;">명경 1:1 맞춤 비방(祕方)</div>
-              <div style="font-family: 'Nanum Myeongjo', serif; font-weight: 800; font-size: 1.12rem; color: #1f1d1c; margin-bottom: 12px; line-height: 1.4;">
-                ${escapeHtml(data.name)}님에게 지금 가장 필요한<br><span style="color: #8c3b30;">${talismanTitle}</span>
-              </div>
-              <div style="font-size: 0.88rem; color: #4a4643; line-height: 1.6; word-break: keep-all; margin-bottom: 18px; padding: 0 8px;">${talismanDesc}</div>
-              ${safeImageUrl ? `<img src="${escapeHtml(safeImageUrl)}" alt="개운 아이템" style="max-width: 100%; height: 200px; object-fit: cover; border-radius: 8px; margin-bottom: 14px; box-shadow: 0 2px 8px rgba(0,0,0,0.08);">` : ''}
-              <div style="font-family: 'Noto Sans KR', sans-serif; font-weight: 600; font-size: 0.94rem; margin-bottom: 18px; color: #1f1d1c; line-height: 1.4;">${escapeHtml(product.productName)}</div>
-              <a href="${escapeHtml(safeAffiliateUrl)}" target="_blank" rel="noopener noreferrer" style="display: block; background: #36312f; color: #fff; text-decoration: none; padding: 13px 0; border-radius: 8px; font-weight: 600; font-size: 0.94rem;">나만의 개운 부적 확인하기 ➔</a>
-              <div style="font-size: 0.72rem; color: #a39d96; margin-top: 14px; line-height: 1.4;">본 추천은 네이버 쇼핑 커넥트 활동의 일환으로<br>일정액의 수수료를 제공받을 수 있습니다.</div>
-            </div>`;
-        }
-
-        const shareHtml = `
-          <div style="margin-top: 14px;">
-            <button type="button" id="shareResultBtn" style="display: flex; align-items: center; justify-content: center; gap: 8px; background: #FEE500; color: #191919; font-weight: 700; text-decoration: none; padding: 13px; border-radius: 8px; font-size: 0.94rem; font-family: 'Noto Sans KR', sans-serif; width: 100%; border: none; cursor: pointer; min-height: 46px;">
-              <svg viewBox="0 0 32 32" width="20" height="20" xmlns="http://www.w3.org/2000/svg"><path d="M16 4.64c-6.96 0-12.64 4.48-12.64 10.08 0 3.52 2.16 6.64 5.44 8.48l-1.12 4.16c-.16.56.48 1.04.96.72l4.8-3.2c.8.24 1.68.32 2.56.32 6.96 0 12.64-4.48 12.64-10.08S22.96 4.64 16 4.64z" fill="#191919"/></svg>
-              친구에게 카카오톡으로 공유하기
-            </button>
-          </div>
-        `;
-
-        productContainer.innerHTML = productCardHtml + shareHtml;
-        const shareResultBtn = document.getElementById('shareResultBtn');
-        if (shareResultBtn) {
-          shareResultBtn.addEventListener('click', () => shareKakao(category, data.name));
-        }
+        incrementDailyFortuneCount();
+        setCachedFortune(fortuneCacheKey, { text: fullText, product, matchedElement });
+        renderFortuneResult(data, category, fullText, product, matchedElement, false);
 
       } else {
         streamTextDiv.innerHTML = `<div style="color:#d32f2f;">에러 발생: ${escapeHtml(json.error || '알 수 없는 오류')}</div>`;
@@ -1483,17 +1618,12 @@
     chatHistory.scrollTop = chatHistory.scrollHeight;
     
     const key = `${data.name}_${data.gender}_${data.date}_${data.time}_${data.calendar}_${data.unknownTime}`;
-    if (currentLoadedSajuKey !== key || !currentTextForAI) {
-      try {
-        data.action = "getSajuData";
-        const sajuResult = await callGasApi(data);
-        currentTextForAI = sajuResult.textForAI;
-        currentLoadedSajuKey = key;
-      } catch(e) {
-        document.getElementById(chatId).innerHTML = "사주 정보를 분석하는 중 통신 오류가 발생했습니다.";
-        sendBtn.disabled = false;
-        return;
-      }
+    try {
+      await ensureSajuData(data, key, false);
+    } catch(e) {
+      document.getElementById(chatId).innerHTML = "사주 정보를 분석하는 중 통신 오류가 발생했습니다.";
+      sendBtn.disabled = false;
+      return;
     }
 
     const currentYear = new Date().getFullYear();
