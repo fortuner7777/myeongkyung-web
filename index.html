@@ -30,6 +30,7 @@
 
   <!-- 스타일 및 외부 라이브러리 (defer 적용으로 렌더링 속도 개선) -->
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="/assets/common.css" rel="stylesheet">
   <script defer src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
   <script defer src="https://developers.kakao.com/sdk/js/kakao.js"></script>
 
@@ -37,402 +38,1055 @@
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7606691396855998" crossorigin="anonymous"></script>
   
   <style>
-    body { background-color: #fcfbf9; font-family: 'Noto Sans KR', sans-serif; padding: 20px 10px; color: #333; }
-    .app-container { max-width: 500px; margin: 0 auto; background: #ffffff; border-radius: 12px; padding: 30px 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.03); overflow: hidden; }
-    .form-label { font-weight: 500; color: #555; margin-bottom: 5px; font-size: 0.9rem; }
-    .fortune-btn { background-color: #3e3a39; color: white; border: none; border-radius: 4px; padding: 9px 0; font-family: 'Nanum Myeongjo', serif; font-weight: 600; font-size: 0.95rem; letter-spacing: 1px; width: 100%; margin-bottom: 8px; transition: 0.3s; }
-    .fortune-btn:hover { background-color: #222; color: white; }
-    #sajuTableBox { display: none; margin-bottom: 20px; }
-    #resultTextContainer { background-color: transparent; padding: 20px 0; margin-top: 10px; font-size: 1.02rem; line-height: 2.0; border-top: 1px solid #eee; display: none; font-family: 'Nanum Myeongjo', serif; color: #2a2a2a; }
-    #streamText p { margin-bottom: 1.8rem; text-align: justify; }
-    .result-title { font-family: 'Nanum Myeongjo', serif; font-weight: 800; font-size: 1.2rem; color: #222; text-align: center; margin-bottom: 20px; padding-bottom: 10px; border-bottom: 1px solid #f0eee9; letter-spacing: 1px; }
-    
-    #chatSection { display: block; margin-top: 50px; border-top: 2px dashed #eaeaea; padding-top: 30px; }
-    #chatHistory { height: 400px; overflow-y: auto; background: #ffffff; padding: 10px 5px; margin-bottom: 20px; border-top: 1px solid #f0f0f0; border-bottom: 1px solid #f0f0f0; scrollbar-width: none; }
-    #chatHistory::-webkit-scrollbar { display: none; }
-    .chat-row { display: flex; margin-bottom: 35px; width: 100%; }
-    .chat-row.bot { justify-content: flex-start; }
-    .chat-row.user { justify-content: flex-end; margin-bottom: 25px; }
-    .profile-img { width: 45px; height: 45px; border-radius: 50%; background-color: #2c2c2c; object-fit: cover; margin-right: 15px; flex-shrink: 0; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
-    .msg-content { max-width: 85%; }
-    .sender-name { font-size: 0.85rem; color: #666; font-weight: 500; margin-bottom: 6px; font-family: 'Noto Sans KR', sans-serif; }
-    .msg-text { font-family: 'Nanum Myeongjo', serif; font-size: 1.05rem; line-height: 1.8; color: #222; white-space: pre-wrap; letter-spacing: -0.3px; }
-    .user-text { font-family: 'Noto Sans KR', sans-serif; font-size: 0.95rem; color: #555; text-align: right; background: #f8f9fa; padding: 12px 18px; border-radius: 15px 15px 0 15px; }
-    .chat-divider { border-bottom: 1px solid #f0f0f0; margin: 25px 0; width: 100%; }
-    @keyframes mystic-glow { 0% { opacity: 0.3; } 50% { opacity: 1; } 100% { opacity: 0.3; } }
-    .mystic-loading { animation: mystic-glow 2s infinite ease-in-out; color: #827b87; }
+    /* Hero */
+    .hero-block {
+      text-align: center;
+      padding: 6px 8px 22px;
+      margin-bottom: 22px;
+      border-bottom: 1px solid var(--mk-border-light);
+    }
+    .hero-eyebrow {
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--mk-accent);
+      letter-spacing: 2px;
+      margin-bottom: 8px;
+    }
+    .hero-title {
+      font-family: var(--mk-font-serif);
+      font-weight: 800;
+      font-size: 1.65rem;
+      color: var(--mk-ink);
+      letter-spacing: 1px;
+      margin: 0 0 8px;
+      line-height: 1.3;
+    }
+    .hero-title .hanja {
+      font-size: 1.15rem;
+      font-weight: 400;
+      color: var(--mk-muted);
+    }
+    .hero-subtitle {
+      font-size: 0.9rem;
+      color: var(--mk-ink-soft);
+      margin: 0;
+      line-height: 1.55;
+      word-break: keep-all;
+    }
 
-    .review-section { margin-top: 40px; padding: 30px 0; background: #fdfdfc; border-radius: 12px; border: 1px solid #f0eee9; }
-    .review-header { text-align: center; margin-bottom: 20px; }
-    .review-header h2 { font-family: 'Nanum Myeongjo', serif; font-weight: 800; font-size: 1.25rem; color: #222; margin-bottom: 5px; }
-    .review-header p { font-size: 0.8rem; color: #888; }
+    /* Form Controls (44px+ Mobile Touch Targets) */
+    .saju-form-card {
+      background: var(--mk-surface-muted);
+      border: 1px solid var(--mk-border);
+      border-radius: var(--mk-radius-md);
+      padding: 18px 16px 14px;
+      margin-bottom: 20px;
+    }
+    .form-label {
+      font-weight: 600;
+      color: var(--mk-ink-soft);
+      margin-bottom: 6px;
+      font-size: 0.84rem;
+    }
+    .mk-input, .mk-select {
+      min-height: 44px;
+      font-size: 0.94rem;
+      color: var(--mk-ink);
+      background-color: var(--mk-surface);
+      border: 1px solid var(--mk-border);
+      border-radius: var(--mk-radius-sm);
+      padding: 8px 12px;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .mk-select {
+      padding-right: 34px;
+      -webkit-appearance: none;
+      -moz-appearance: none;
+      appearance: none;
+      background-position: right 12px center;
+    }
+    .mk-input:focus, .mk-select:focus {
+      border-color: var(--mk-accent);
+      box-shadow: 0 0 0 3px rgba(140, 59, 48, 0.12);
+      outline: none;
+    }
+    .mk-input:disabled {
+      background-color: #efece6;
+      color: #a39d96;
+    }
+
+    /* Segmented Toggle for 양력 / 음력 (fixes select arrow overlap) */
+    .birth-input-wrap {
+      display: flex;
+      gap: 8px;
+      align-items: stretch;
+    }
+    .seg-toggle {
+      display: inline-flex;
+      background: #eae5dc;
+      border-radius: var(--mk-radius-sm);
+      padding: 3px;
+      flex-shrink: 0;
+      min-height: 44px;
+      align-items: center;
+    }
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--mk-muted);
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 0 11px;
+      height: 38px;
+      border-radius: 6px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.18s ease;
+    }
+    .seg-btn.active {
+      background: var(--mk-surface);
+      color: var(--mk-ink);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+    }
+
+    /* Checkboxes & Secondary Action */
+    .mk-check-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 36px;
+      cursor: pointer;
+      font-size: 0.84rem;
+      color: var(--mk-muted);
+      user-select: none;
+    }
+    .mk-check-label input[type="checkbox"] {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--mk-accent);
+      cursor: pointer;
+      margin: 0;
+    }
+    .form-actions-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 4px;
+    }
+    .btn-view-saju {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 38px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: var(--mk-surface);
+      border: 1px solid var(--mk-border);
+      color: var(--mk-ink-soft);
+      font-family: var(--mk-font-serif);
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .btn-view-saju:hover {
+      border-color: var(--mk-accent);
+      color: var(--mk-accent);
+      background: var(--mk-accent-soft);
+    }
+
+    /* 6대 풀이 메뉴 (시각 위계 + 부제 + 모노라인 SVG) */
+    .fortune-section-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+    .fortune-section-title {
+      font-family: var(--mk-font-serif);
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--mk-ink);
+      margin: 0;
+    }
+    .fortune-section-hint {
+      font-size: 0.78rem;
+      color: var(--mk-muted);
+    }
+    .fortune-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+    .fortune-card-btn {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      text-align: left;
+      width: 100%;
+      min-height: 82px;
+      padding: 14px 14px 13px;
+      border-radius: var(--mk-radius-md);
+      border: 1px solid var(--mk-border);
+      background: var(--mk-surface);
+      color: var(--mk-ink);
+      cursor: pointer;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease, background-color 0.18s ease;
+    }
+    .fortune-card-btn:hover {
+      border-color: var(--mk-primary);
+      box-shadow: var(--mk-shadow-sm);
+      transform: translateY(-2px);
+    }
+    .fortune-card-btn.is-featured {
+      background: linear-gradient(145deg, #3b3532 0%, #272321 100%);
+      border-color: #272321;
+      color: #ffffff;
+      box-shadow: 0 6px 16px rgba(39, 35, 33, 0.14);
+    }
+    .fortune-card-btn.is-featured:hover {
+      background: linear-gradient(145deg, #2e2927 0%, #1c1918 100%);
+      border-color: #1c1918;
+    }
+    .fortune-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      margin-bottom: 6px;
+    }
+    .fortune-card-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--mk-surface-muted);
+      color: var(--mk-accent);
+    }
+    .fortune-card-btn.is-featured .fortune-card-icon {
+      background: rgba(255, 255, 255, 0.12);
+      color: #e5cfa3;
+    }
+    .fortune-badge {
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--mk-accent);
+      color: #ffffff;
+      letter-spacing: 0.4px;
+    }
+    .fortune-card-title {
+      font-family: var(--mk-font-serif);
+      font-weight: 800;
+      font-size: 1.02rem;
+      letter-spacing: 0.4px;
+      line-height: 1.25;
+      margin-bottom: 3px;
+    }
+    .fortune-card-sub {
+      font-size: 0.76rem;
+      color: var(--mk-muted);
+      line-height: 1.35;
+      word-break: keep-all;
+    }
+    .fortune-card-btn.is-featured .fortune-card-sub {
+      color: #d6cfc7;
+    }
+
+    /* Result & Saju Table */
+    #sajuTableBox {
+      display: none;
+      margin-bottom: 20px;
+      overflow-x: auto;
+    }
+    #resultTextContainer {
+      background-color: transparent;
+      padding: 24px 0 8px;
+      margin-top: 18px;
+      font-size: 1.02rem;
+      line-height: 2.0;
+      border-top: 1px solid var(--mk-border);
+      display: none;
+      font-family: var(--mk-font-serif);
+      color: #2a2a2a;
+    }
+    #streamText p {
+      margin-bottom: 1.6rem;
+      text-align: justify;
+      word-break: keep-all;
+    }
+    .result-title {
+      font-family: var(--mk-font-serif);
+      font-weight: 800;
+      font-size: 1.2rem;
+      color: var(--mk-ink);
+      text-align: center;
+      margin-bottom: 20px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--mk-border-light);
+      letter-spacing: 1px;
+    }
+
+    /* Chat Section (P0 #3: No 400px blank void + quick suggestion chips) */
+    #chatSection {
+      margin-top: 40px;
+      padding-top: 32px;
+      border-top: 1px solid var(--mk-border);
+    }
+    .chat-header {
+      text-align: center;
+      margin-bottom: 16px;
+    }
+    .chat-header h2 {
+      font-family: var(--mk-font-serif);
+      font-weight: 800;
+      font-size: 1.2rem;
+      color: var(--mk-ink);
+      margin: 0 0 4px;
+    }
+    .chat-header p {
+      font-size: 0.82rem;
+      color: var(--mk-muted);
+      margin: 0;
+    }
+    #chatHistory {
+      height: auto;
+      min-height: 150px;
+      max-height: 420px;
+      overflow-y: auto;
+      background: var(--mk-surface-muted);
+      border: 1px solid var(--mk-border);
+      border-radius: var(--mk-radius-md);
+      padding: 18px 14px;
+      margin-bottom: 12px;
+      scrollbar-width: thin;
+    }
+    .chat-row {
+      display: flex;
+      margin-bottom: 22px;
+      width: 100%;
+    }
+    .chat-row:last-child {
+      margin-bottom: 4px;
+    }
+    .chat-row.bot {
+      justify-content: flex-start;
+    }
+    .chat-row.user {
+      justify-content: flex-end;
+      margin-bottom: 18px;
+    }
+    .profile-img {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background-color: #221f1d;
+      object-fit: cover;
+      margin-right: 12px;
+      flex-shrink: 0;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+    }
+    .msg-content {
+      max-width: 85%;
+    }
+    .sender-name {
+      font-size: 0.8rem;
+      color: var(--mk-muted);
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+    .msg-text {
+      font-family: var(--mk-font-serif);
+      font-size: 0.98rem;
+      line-height: 1.75;
+      color: var(--mk-ink);
+      white-space: pre-wrap;
+      letter-spacing: -0.2px;
+      background: var(--mk-surface);
+      padding: 12px 15px;
+      border-radius: 4px 14px 14px 14px;
+      border: 1px solid var(--mk-border-light);
+    }
+    .user-text {
+      font-family: var(--mk-font-sans);
+      font-size: 0.92rem;
+      color: #ffffff;
+      text-align: left;
+      background: var(--mk-primary);
+      padding: 10px 15px;
+      border-radius: 14px 14px 4px 14px;
+      line-height: 1.5;
+    }
+    .chat-divider {
+      border-bottom: 1px dashed var(--mk-border);
+      margin: 16px 0;
+      width: 100%;
+    }
+
+    /* Quick Suggestion Chips */
+    .quick-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .quick-chip {
+      display: inline-flex;
+      align-items: center;
+      min-height: 36px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--mk-surface);
+      border: 1px solid var(--mk-border);
+      color: var(--mk-ink-soft);
+      font-size: 0.78rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .quick-chip:hover {
+      border-color: var(--mk-accent);
+      color: var(--mk-accent);
+      background: var(--mk-accent-soft);
+    }
+
+    .chat-input-bar {
+      display: flex;
+      gap: 8px;
+      align-items: stretch;
+    }
+    #chatInput {
+      flex: 1;
+      min-height: 46px;
+      resize: none;
+      border-radius: var(--mk-radius-md);
+      background: var(--mk-surface-muted);
+      border: 1px solid var(--mk-border);
+      padding: 11px 14px;
+      font-size: 0.92rem;
+      color: var(--mk-ink);
+      line-height: 1.4;
+    }
+    #chatInput:focus {
+      outline: none;
+      border-color: var(--mk-accent);
+      background: var(--mk-surface);
+    }
+    #sendChatBtn {
+      min-height: 46px;
+      min-width: 72px;
+      padding: 0 18px;
+      border-radius: var(--mk-radius-md);
+      background: var(--mk-primary);
+      border: none;
+      color: #ffffff;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: background-color 0.2s ease;
+    }
+    #sendChatBtn:hover:not(:disabled) {
+      background: var(--mk-primary-hover);
+    }
+    #sendChatBtn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    @keyframes mystic-glow { 0% { opacity: 0.35; } 50% { opacity: 1; } 100% { opacity: 0.35; } }
+    .mystic-loading { animation: mystic-glow 2s infinite ease-in-out; color: var(--mk-muted); }
+
+    /* Review Section */
+    .review-section {
+      margin-top: 38px;
+      padding: 26px 0;
+      background: var(--mk-surface-muted);
+      border-radius: var(--mk-radius-md);
+      border: 1px solid var(--mk-border);
+    }
+    .review-header {
+      text-align: center;
+      margin-bottom: 18px;
+      padding: 0 16px;
+    }
+    .review-header h2 {
+      font-family: var(--mk-font-serif);
+      font-weight: 800;
+      font-size: 1.16rem;
+      color: var(--mk-ink);
+      margin: 0 0 4px;
+    }
+    .review-header p {
+      font-size: 0.8rem;
+      color: var(--mk-muted);
+      margin: 0;
+    }
     .marquee-wrapper { overflow: hidden; width: 100%; position: relative; }
-    .marquee-wrapper::before, .marquee-wrapper::after { content: ''; position: absolute; top: 0; width: 25px; height: 100%; z-index: 2; pointer-events: none; }
-    .marquee-wrapper::before { left: 0; background: linear-gradient(to right, #fdfdfc 0%, transparent 100%); }
-    .marquee-wrapper::after { right: 0; background: linear-gradient(to left, #fdfdfc 0%, transparent 100%); }
-    .marquee-track { display: flex; width: max-content; animation: scroll-left 35s linear infinite; }
+    .marquee-wrapper::before, .marquee-wrapper::after { content: ''; position: absolute; top: 0; width: 28px; height: 100%; z-index: 2; pointer-events: none; }
+    .marquee-wrapper::before { left: 0; background: linear-gradient(to right, var(--mk-surface-muted) 0%, transparent 100%); }
+    .marquee-wrapper::after { right: 0; background: linear-gradient(to left, var(--mk-surface-muted) 0%, transparent 100%); }
+    .marquee-track { display: flex; width: max-content; animation: scroll-left 38s linear infinite; }
     .marquee-track:hover { animation-play-state: paused; }
-    .review-card { width: 240px; background: #fff; border-radius: 8px; padding: 18px; margin-right: 15px; box-shadow: 0 2px 10px rgba(0,0,0,0.02); border: 1px solid #eaeaea; flex-shrink: 0; display: flex; flex-direction: column; justify-content: space-between; }
-    .review-stars { color: #FFD700; font-size: 0.85rem; letter-spacing: -1px; }
-    .review-date { font-size: 0.7rem; color: #bbb; float: right; margin-top: 2px; }
-    .review-text { font-size: 0.82rem; color: #444; line-height: 1.5; margin: 12px 0; word-break: keep-all; font-weight: 400; }
-    .review-author { font-size: 0.75rem; color: #777; display: flex; align-items: center; gap: 5px; }
-    .review-author::before { content: '👤'; font-size: 0.8rem; opacity: 0.6; }
+    .review-card {
+      width: 248px;
+      background: var(--mk-surface);
+      border-radius: var(--mk-radius-sm);
+      padding: 16px;
+      margin-right: 12px;
+      border: 1px solid var(--mk-border);
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .review-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .review-stars { color: var(--mk-gold); font-size: 0.85rem; letter-spacing: 1px; }
+    .review-date { font-size: 0.72rem; color: #a39d96; }
+    .review-text { font-size: 0.82rem; color: var(--mk-ink-soft); line-height: 1.55; margin: 10px 0 12px; word-break: keep-all; }
+    .review-author { font-size: 0.76rem; color: var(--mk-muted); display: flex; align-items: center; gap: 6px; font-weight: 500; }
     @keyframes scroll-left { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+
+    /* Curated Column Cards (P1 #6: 6 representative cards + full archive CTA) */
+    .column-showcase {
+      margin-top: 40px;
+      padding: 24px 18px;
+      background: var(--mk-surface-muted);
+      border-radius: var(--mk-radius-md);
+      border: 1px solid var(--mk-border);
+    }
+    .column-showcase-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--mk-border);
+    }
+    .column-showcase-head h3 {
+      font-family: var(--mk-font-serif);
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--mk-ink);
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .column-mini-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+    @media (min-width: 540px) {
+      .column-mini-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+    .column-mini-card {
+      display: flex;
+      flex-direction: column;
+      text-decoration: none;
+      background: var(--mk-surface);
+      border: 1px solid var(--mk-border);
+      border-radius: var(--mk-radius-sm);
+      padding: 14px;
+      transition: border-color 0.2s ease, transform 0.18s ease, box-shadow 0.18s ease;
+    }
+    .column-mini-card:hover {
+      border-color: var(--mk-accent);
+      transform: translateY(-2px);
+      box-shadow: var(--mk-shadow-sm);
+    }
+    .column-mini-cat {
+      display: inline-block;
+      align-self: flex-start;
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--mk-accent);
+      background: var(--mk-accent-soft);
+      padding: 2px 7px;
+      border-radius: 4px;
+      margin-bottom: 7px;
+    }
+    .column-mini-title {
+      font-family: var(--mk-font-serif);
+      font-size: 0.94rem;
+      font-weight: 800;
+      color: var(--mk-ink);
+      line-height: 1.4;
+      margin-bottom: 5px;
+      word-break: keep-all;
+    }
+    .column-mini-desc {
+      font-size: 0.78rem;
+      color: var(--mk-muted);
+      line-height: 1.48;
+      margin: 0;
+      word-break: keep-all;
+    }
+    .column-all-cta {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      margin-top: 16px;
+      min-height: 46px;
+      width: 100%;
+      background: var(--mk-primary);
+      color: #ffffff;
+      text-decoration: none;
+      border-radius: var(--mk-radius-sm);
+      font-weight: 600;
+      font-size: 0.9rem;
+      transition: background-color 0.2s ease;
+    }
+    .column-all-cta:hover {
+      background: var(--mk-primary-hover);
+      color: #ffffff;
+    }
+
+    /* Guide & FAQ Accordion */
+    .guide-section {
+      margin-top: 32px;
+      padding: 24px 18px;
+      background: var(--mk-surface);
+      border-radius: var(--mk-radius-md);
+      border: 1px solid var(--mk-border);
+      line-height: 1.75;
+      color: var(--mk-ink-soft);
+      font-size: 0.88rem;
+      word-break: keep-all;
+    }
+    .guide-section h2 {
+      font-family: var(--mk-font-serif);
+      font-size: 1.12rem;
+      font-weight: 800;
+      color: var(--mk-ink);
+      margin: 0 0 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--mk-border);
+    }
+    .guide-section h3 {
+      font-family: var(--mk-font-serif);
+      font-size: 1.02rem;
+      font-weight: 800;
+      color: var(--mk-ink);
+      margin: 22px 0 12px;
+    }
+    .faq-item {
+      border: 1px solid var(--mk-border-light);
+      border-radius: var(--mk-radius-sm);
+      padding: 0 14px;
+      margin-bottom: 8px;
+      background: var(--mk-surface-muted);
+    }
+    .faq-item summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 12px 0;
+      font-weight: 600;
+      font-size: 0.86rem;
+      color: var(--mk-ink);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .faq-item summary::-webkit-details-marker { display: none; }
+    .faq-item summary::after {
+      content: '+';
+      font-size: 1.1rem;
+      color: var(--mk-accent);
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .faq-item[open] summary::after {
+      content: '−';
+    }
+    .faq-item p {
+      margin: 0 0 12px;
+      font-size: 0.84rem;
+      color: var(--mk-ink-soft);
+      line-height: 1.65;
+    }
   </style>
 </head>
 <body>
-<div class="app-container">
-  <!-- 상단 탐색 메뉴바 (애드센스 사이트 구조화 대응) -->
-  <nav style="display: flex; justify-content: space-around; align-items: center; padding-bottom: 14px; margin-bottom: 22px; border-bottom: 1px solid #f0eee9; font-size: 0.85rem; font-weight: 600;">
-    <a href="#sajuFormSection" onclick="window.scrollTo({top: 0, behavior: 'smooth'}); return false;" style="color: #222; text-decoration: none;">🔮 무료 사주풀이</a>
-    <a href="#columnSection" style="color: #555; text-decoration: none;">📖 명리학 칼럼 (15)</a>
-    <a href="#chatSection" style="color: #555; text-decoration: none;">🕯️ 신녀 해답소</a>
-  </nav>
-  
-  <div style="text-align: center; margin-bottom: 25px; margin-top: 10px;">
-    <div style="font-size: 0.8rem; color: #888; font-weight: 300; letter-spacing: 3px; margin-bottom: 8px;">내 운명을 비추는 맑은 거울</div>
-    <h1 style="font-family: 'Nanum Myeongjo', serif; font-weight: 800; font-size: 1.7rem; color: #1a1a1a; letter-spacing: 2px; margin: 0;">명경 <span style="font-size: 1.2rem; font-weight: 400; color: #666;">(明鏡)</span></h1>
-  </div>
-  
-  <header style="margin-bottom: 1.5rem; word-break: keep-all; padding: 0 10px;">
-    <h2 style="font-size: 1.1rem; font-weight: 700; color: #333; margin-bottom: 0.5rem; text-align: center;">
-      명경 - 프라이빗 사주/운세 해답소
-    </h2>
-    <div style="color: #666; line-height: 1.5; font-size: 0.9rem; text-align: center;">
-      <p style="font-weight: 500; margin-bottom: 0.25rem; color: #444;">답답한 현실, 내 운명의 흐름은 어떻게 흘러가고 있을까요?</p>
-      <p style="margin-bottom: 0;">
-        명경 심층 사주 풀이 서비스는 당신의 선천적 기질과 다가올 미래의 기운을 정밀하게 분석합니다.<br />
-        나의 사주 원국에 숨겨진 용신을 파악하고 다가올 기회를 잡기 위한 첫걸음,<br />
-        지금 바로 아래에 정보를 입력하여 나의 진짜 운명을 마주해 보세요.
-      </p>
+  <!-- 전 페이지 공통 Sticky 헤더 -->
+  <header class="mk-header">
+    <div class="mk-header-inner">
+      <div class="mk-header-left">
+        <a href="/" class="mk-brand">
+          <img src="/assets/myeongkyung-emblem.svg" alt="명경 심볼" class="mk-brand-mark">
+          <span>명경 <span class="hanja">(明鏡)</span></span>
+        </a>
+      </div>
+      <nav class="mk-nav" aria-label="주요 메뉴">
+        <a href="#sajuFormSection" class="is-active" onclick="window.scrollTo({top: 0, behavior: 'smooth'}); return false;">
+          <svg class="mk-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18"/></svg>
+          사주풀이
+        </a>
+        <a href="#chatSection">
+          <svg class="mk-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+          해답소
+        </a>
+        <a href="/column/">
+          <svg class="mk-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          칼럼
+        </a>
+      </nav>
     </div>
   </header>
-  
-  <div id="sajuFormSection" class="row gx-2 mb-3">
-    <div class="col-8"><label class="form-label">이름</label><input type="text" id="userName" class="form-control form-control-sm" placeholder="이름 입력" onchange="resetSajuTable()" onkeyup="resetSajuTable()"></div>
-    <div class="col-4"><label class="form-label">성별</label><select id="userGender" class="form-select form-select-sm" onchange="resetSajuTable()"><option value="M">남성</option><option value="F">여성</option></select></div>
-  </div>
-  <div class="row gx-2 mb-3">
-    <div class="col-7">
-      <label class="form-label">생년월일 (8자리)</label>
-      <div class="d-flex gap-1">
-        <select id="calendarType" class="form-select form-select-sm" style="width: 80px; text-align: center; padding: 0 5px;" onchange="resetSajuTable()"><option value="solar">양력</option><option value="lunar">음력</option></select>
-        <input type="text" id="userDate" inputmode="numeric" pattern="[0-9]*" class="form-control form-control-sm" placeholder="예: 19810731" maxlength="8" onchange="resetSajuTable()" onkeyup="resetSajuTable()">
-      </div>
-    </div>
-    <div class="col-5">
-      <div class="d-flex justify-content-between align-items-end mb-1">
-        <label class="form-label mb-0">태어난 시간</label>
-        <div class="form-check mb-0" style="font-size: 0.8rem; display: flex; align-items: center; gap: 3px;">
-          <input class="form-check-input m-0" type="checkbox" id="unknownTime" onchange="toggleTimeInput(); resetSajuTable();"><label class="form-check-label text-muted" for="unknownTime" style="cursor: pointer; margin-top:2px;">모름</label>
+
+  <main class="mk-page">
+    <!-- 압축된 Hero 섹션 -->
+    <section class="hero-block">
+      <div class="hero-eyebrow">정통 자평명리학 · 프라이빗 해답소</div>
+      <h1 class="hero-title">명경 <span class="hanja">(明鏡)</span></h1>
+      <p class="hero-subtitle">생년월일시로 나의 사주 원국과 올해의 흐름, 부족한 오행(용신) 개운법을 무료로 확인해 보세요.</p>
+    </section>
+
+    <!-- 사주 입력 폼 -->
+    <section id="sajuFormSection" class="saju-form-card" aria-label="사주 정보 입력">
+      <div class="row g-2 mb-3">
+        <div class="col-7 col-sm-8">
+          <label class="form-label" for="userName">이름</label>
+          <input type="text" id="userName" class="form-control mk-input" placeholder="이름 또는 별칭" onchange="resetSajuTable()" onkeyup="resetSajuTable()">
         </div>
-      </div>
-      <input type="time" id="userTime" class="form-control form-control-sm" onchange="resetSajuTable()">
-    </div>
-  </div>
-  <div class="d-flex justify-content-between align-items-center mb-4">
-    <div class="form-check mb-0">
-      <input class="form-check-input" type="checkbox" id="rememberMe" onchange="saveUserInfo()">
-      <label class="form-check-label text-muted" for="rememberMe" style="font-size: 0.85rem;">내 정보 기억하기</label>
-    </div>
-    <button class="btn btn-sm btn-outline-secondary" onclick="viewSajuOnly()" style="font-family: 'Nanum Myeongjo', serif; font-size: 0.85rem; padding: 5px 12px; border-radius: 20px; color: #555; border-color: #ddd;">🔍 원국/대운 보기</button>
-  </div>
-  
-  <div id="sajuTableBox"></div>
-  
-  <div class="row gx-2">
-    <div class="col-6">
-      <button class="btn fortune-btn" style="position: relative;" onclick="requestFortune('총운')">총운</button>
-    </div>
-    <div class="col-6">
-      <button class="btn fortune-btn" style="position: relative;" onclick="requestFortune('올해운세')">
-        올해운세
-        <span style="position: absolute; top: -6px; right: -2px; background: #e53935; color: white; font-size: 0.65rem; padding: 2px 6px; border-radius: 10px; font-family: 'Noto Sans KR', sans-serif; font-weight: bold; box-shadow: 0 2px 4px rgba(0,0,0,0.2);">HOT</span>
-      </button>
-    </div>
-    <div class="col-6">
-      <button class="btn fortune-btn" style="position: relative;" onclick="requestFortune('재물운')">
-        재물운
-        <span style="position: absolute; top: -6px; right: -2px; background: #e53935; color: white; font-size: 0.65rem; padding: 2px 6px; border-radius: 10px; font-family: 'Noto Sans KR', sans-serif; font-weight: bold; box-shadow: 0 2px 4px rgba(0,0,0,0.2);">HOT</span>
-      </button>
-    </div>
-    <div class="col-6">
-      <button class="btn fortune-btn" style="position: relative;" onclick="requestFortune('사업운')">사업운</button>
-    </div>
-    <div class="col-6">
-      <button class="btn fortune-btn" style="position: relative;" onclick="requestFortune('용신')">용신</button>
-    </div>
-    <div class="col-6">
-      <button class="btn fortune-btn" style="position: relative;" onclick="requestFortune('성격')">성격</button>
-    </div>
-  </div>
-  
-  <div id="resultTextContainer"></div>
-  
-  <div class="review-section">
-    <div class="review-header">
-      <h2>실제 내담자 후기</h2>
-      <p>명경을 경험하신 분들의 진솔한 이야기입니다.</p>
-    </div>
-    <div class="marquee-wrapper">
-      <div class="marquee-track">
-        <div class="review-card">
-          <div><span class="review-stars">⭐⭐⭐⭐⭐</span><span class="review-date">2026.07.28</span></div>
-          <div class="review-text">"답답했던 재물운의 흐름을 정확히 짚어주셔서 속이 뻥 뚫렸습니다. 조언해주신 시기를 잘 참고할게요!"</div>
-          <div class="review-author">김*민</div>
-        </div>
-        <div class="review-card">
-          <div><span class="review-stars">⭐⭐⭐⭐⭐</span><span class="review-date">2026.07.28</span></div>
-          <div class="review-text">"정말 잘 맞네요. 특히 제 성향과 장단점을 예리하게 지적해주시고 실행 방법까지 알려주심에 놀랐습니다."</div>
-          <div class="review-author">송*우</div>
-        </div>
-        <div class="review-card">
-          <div><span class="review-stars">⭐⭐⭐⭐⭐</span><span class="review-date">2026.07.27</span></div>
-          <div class="review-text">"무료 풀이 퀄리티에 놀라서 신녀 해답소 상담까지 이용해 봤어요. 지금 고민하던 방향을 명쾌하게 짚어주셔서 큰 위로가 됐습니다."</div>
-          <div class="review-author">장*진</div>
-        </div>
-        <div class="review-card">
-          <div><span class="review-stars">⭐⭐⭐⭐⭐</span><span class="review-date">2026.07.27</span></div>
-          <div class="review-text">"이런 거 잘 안 믿는데 신뢰가 갑니다. 반신반의하며 남편 것도 봤는데 둘의 관계를 너무 정확히 푸셔서 소름 돋았어요."</div>
-          <div class="review-author">최*영</div>
-        </div>
-        <div class="review-card">
-          <div><span class="review-stars">⭐⭐⭐⭐⭐</span><span class="review-date">2026.07.26</span></div>
-          <div class="review-text">"기질 내용 참고하기가 참 좋은 것 같아요. 요즘 이직 재선택 길에 서있는데 참고하여 잘 살겠습니다. 감사합니다."</div>
-          <div class="review-author">박*희</div>
-        </div>
-        
-        <div class="review-card">
-          <div><span class="review-stars">⭐⭐⭐⭐⭐</span><span class="review-date">2026.07.28</span></div>
-          <div class="review-text">"답답했던 재물운의 흐름을 정확히 짚어주셔서 속이 뻥 뚫렸습니다. 조언해주신 시기를 잘 참고할게요!"</div>
-          <div class="review-author">김*민</div>
-        </div>
-        <div class="review-card">
-          <div><span class="review-stars">⭐⭐⭐⭐⭐</span><span class="review-date">2026.07.28</span></div>
-          <div class="review-text">"정말 잘 맞네요. 특히 제 성향과 장단점을 예리하게 지적해주시고 실행 방법까지 알려주심에 놀랐습니다."</div>
-          <div class="review-author">송*우</div>
-        </div>
-        <div class="review-card">
-          <div><span class="review-stars">⭐⭐⭐⭐⭐</span><span class="review-date">2026.07.27</span></div>
-          <div class="review-text">"무료 풀이 퀄리티에 놀라서 신녀 해답소 상담까지 이용해 봤어요. 지금 고민하던 방향을 명쾌하게 짚어주셔서 큰 위로가 됐습니다."</div>
-          <div class="review-author">장*진</div>
-        </div>
-        <div class="review-card">
-          <div><span class="review-stars">⭐⭐⭐⭐⭐</span><span class="review-date">2026.07.27</span></div>
-          <div class="review-text">"이런 거 잘 안 믿는데 신뢰가 갑니다. 반신반의하며 남편 것도 봤는데 둘의 관계를 너무 정확히 푸셔서 소름 돋았어요."</div>
-          <div class="review-author">최*영</div>
-        </div>
-        <div class="review-card">
-          <div><span class="review-stars">⭐⭐⭐⭐⭐</span><span class="review-date">2026.07.26</span></div>
-          <div class="review-text">"기질 내용 참고하기가 참 좋은 것 같아요. 요즘 이직 재선택 길에 서있는데 참고하여 잘 살겠습니다. 감사합니다."</div>
-          <div class="review-author">박*희</div>
+        <div class="col-5 col-sm-4">
+          <label class="form-label" for="userGender">성별</label>
+          <select id="userGender" class="form-select mk-select" onchange="resetSajuTable()">
+            <option value="M">남성</option>
+            <option value="F">여성</option>
+          </select>
         </div>
       </div>
-    </div>
-  </div>
 
-  <div id="chatSection">
-    <div style="font-weight:bold; color:#222; margin-bottom:15px; font-size:1.1rem; text-align: center; font-family: 'Nanum Myeongjo', serif;">명경 프라이빗 해답소</div>
-    <div style="font-size: 0.8rem; color: #888; text-align: center; margin-bottom: 15px;">누구에게도 말 못할 고민, 신녀에게 물어보세요.</div>
-    <div id="chatHistory">
-      <div class="chat-row bot" id="defaultWelcomeMsg">
-        <img src="https://cdn-icons-png.flaticon.com/512/3050/3050519.png" class="profile-img" alt="신녀 프로필">
-        <div class="msg-content">
-          <div class="sender-name">신녀</div>
-          <div class="msg-text">이렇게 만난 것도 인연 이겠지요. 편안한 마음으로 질문을 남겨보세요.</div>
+      <div class="row g-2 mb-3">
+        <div class="col-12 col-sm-7">
+          <label class="form-label" for="userDate">생년월일 (8자리)</label>
+          <div class="birth-input-wrap">
+            <input type="hidden" id="calendarType" value="solar">
+            <div class="seg-toggle" role="group" aria-label="양력 음력 선택">
+              <button type="button" class="seg-btn active" data-cal="solar" onclick="setCalendarType('solar')">양력</button>
+              <button type="button" class="seg-btn" data-cal="lunar" onclick="setCalendarType('lunar')">음력</button>
+            </div>
+            <input type="text" id="userDate" inputmode="numeric" pattern="[0-9]*" class="form-control mk-input" placeholder="예: 19900731" maxlength="8" onchange="resetSajuTable()" onkeyup="resetSajuTable()">
+          </div>
+        </div>
+        <div class="col-12 col-sm-5">
+          <div class="d-flex justify-content-between align-items-center mb-1">
+            <label class="form-label mb-0" for="userTime">태어난 시간</label>
+            <label class="mk-check-label" style="min-height: 28px;" for="unknownTime">
+              <input type="checkbox" id="unknownTime" onchange="toggleTimeInput(); resetSajuTable();">
+              <span>시간 모름</span>
+            </label>
+          </div>
+          <input type="time" id="userTime" class="form-control mk-input" onchange="resetSajuTable()">
         </div>
       </div>
-    </div>
-    <div class="input-group mt-2">
-      <textarea id="chatInput" class="form-control" rows="1" placeholder="마음의 궁금증은..." onkeypress="handleChatEnter(event)" style="resize:none; border-radius:20px 0 0 20px; background:#f4f4f4; border:none; padding-left:15px; color:#333;"></textarea>
-      <button class="btn btn-secondary" id="sendChatBtn" onclick="sendChatMessage()" style="border-radius:0 20px 20px 0; background:#3e3a39; border:none; color:white;">전송</button>
-    </div>
-  </div>
 
-  <div id="authSection" style="display: none; margin-top:40px; margin-bottom:30px; border-top: 2px solid #eaeaea; padding-top: 40px;">
-    <div style="text-align:center; margin-bottom: 25px;">
-      <div style="font-family: 'Nanum Myeongjo', serif; font-size: 1.35rem; font-weight: 700; color: #222; margin-bottom: 8px;">더 깊은 혜안이 필요하신가요?</div>
-      <div style="font-size: 0.85rem; color: #888; font-weight: 300; letter-spacing: 1px;">명경을 친구에게 공유해주시면, 신녀와의 대화를 1회 더 이어갈 수 있습니다.</div>
-    </div>
-    <div style="background: #ffffff; padding: 25px 20px; border-radius: 8px; border: 1px solid #e8e5e0; box-shadow: 0 4px 15px rgba(0,0,0,0.02); text-align: center;">
-      
-      <button id="rewardBtn" class="btn" onclick="getRewardByShare()" style="display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; padding:14px; font-size:1rem; font-weight: 700; background: #FEE500; color: #191919; border-radius:6px; border: none; transition: 0.3s; font-family: 'Noto Sans KR', sans-serif;">
-        <svg viewBox="0 0 32 32" width="20" height="20" xmlns="http://www.w3.org/2000/svg"><path d="M16 4.64c-6.96 0-12.64 4.48-12.64 10.08 0 3.52 2.16 6.64 5.44 8.48l-1.12 4.16c-.16.56.48 1.04.96.72l4.8-3.2c.8.24 1.68.32 2.56.32 6.96 0 12.64-4.48 12.64-10.08S22.96 4.64 16 4.64z" fill="#191919"/></svg>
-        카카오톡 공유하고 1회 질문권 받기
-      </button>
-      
-      <div id="rewardTimer" style="display:none; font-size: 0.95rem; color: #903c31; margin-top: 15px; font-weight: bold; font-family: 'Nanum Myeongjo', serif;">
+      <div class="form-actions-row">
+        <label class="mk-check-label" for="rememberMe">
+          <input type="checkbox" id="rememberMe" onchange="saveUserInfo()">
+          <span>내 정보 기억하기</span>
+        </label>
+        <button type="button" class="btn-view-saju" onclick="viewSajuOnly()">
+          <svg class="mk-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+          원국·대운표만 보기
+        </button>
+      </div>
+    </section>
+
+    <div id="sajuTableBox"></div>
+
+    <!-- 6대 심층 풀이 메뉴 -->
+    <section aria-label="6대 심층 사주 풀이">
+      <div class="fortune-section-head">
+        <h2 class="fortune-section-title">심층 사주 풀이 선택</h2>
+        <span class="fortune-section-hint">항목을 누르면 즉시 분석됩니다</span>
+      </div>
+      <div class="fortune-grid">
+        <button type="button" class="fortune-card-btn is-featured" onclick="requestFortune('올해운세')">
+          <div class="fortune-card-top">
+            <span class="fortune-card-icon">
+              <svg class="mk-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+            </span>
+            <span class="fortune-badge">인기</span>
+          </div>
+          <span class="fortune-card-title">올해운세</span>
+          <span class="fortune-card-sub">올해 세운의 핵심 기회와 주의 시기</span>
+        </button>
+
+        <button type="button" class="fortune-card-btn is-featured" onclick="requestFortune('재물운')">
+          <div class="fortune-card-top">
+            <span class="fortune-card-icon">
+              <svg class="mk-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15 9.5c-.5-1-1.6-1.5-3-1.5-1.9 0-3 .9-3 2s1.1 1.8 3 2c1.9.2 3 .9 3 2.1 0 1.2-1.2 1.9-3 1.9-1.5 0-2.6-.6-3.1-1.5"/><path d="M12 6v2M12 16v2"/></svg>
+            </span>
+            <span class="fortune-badge">인기</span>
+          </div>
+          <span class="fortune-card-title">재물운</span>
+          <span class="fortune-card-sub">재물고의 그릇과 돈이 모이는 흐름</span>
+        </button>
+
+        <button type="button" class="fortune-card-btn" onclick="requestFortune('총운')">
+          <div class="fortune-card-top">
+            <span class="fortune-card-icon">
+              <svg class="mk-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
+            </span>
+          </div>
+          <span class="fortune-card-title">평생 총운</span>
+          <span class="fortune-card-sub">타고난 사주 원국과 대운의 큰 물줄기</span>
+        </button>
+
+        <button type="button" class="fortune-card-btn" onclick="requestFortune('사업운')">
+          <div class="fortune-card-top">
+            <span class="fortune-card-icon">
+              <svg class="mk-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>
+            </span>
+          </div>
+          <span class="fortune-card-title">사업·직업운</span>
+          <span class="fortune-card-sub">조직형 vs 사업가 적성과 확장 타이밍</span>
+        </button>
+
+        <button type="button" class="fortune-card-btn" onclick="requestFortune('용신')">
+          <div class="fortune-card-top">
+            <span class="fortune-card-icon">
+              <svg class="mk-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2L4 6v6c0 5.5 3.4 9.7 8 11 4.6-1.3 8-5.5 8-11V6l-8-4z"/><path d="M9 12l2 2 4-4"/></svg>
+            </span>
+          </div>
+          <span class="fortune-card-title">용신 개운법</span>
+          <span class="fortune-card-sub">내 사주에 부족한 핵심 오행 보완법</span>
+        </button>
+
+        <button type="button" class="fortune-card-btn" onclick="requestFortune('성격')">
+          <div class="fortune-card-top">
+            <span class="fortune-card-icon">
+              <svg class="mk-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"/></svg>
+            </span>
+          </div>
+          <span class="fortune-card-title">기질·성격</span>
+          <span class="fortune-card-sub">일간 중심의 타고난 성향과 대인관계</span>
+        </button>
+      </div>
+    </section>
+
+    <div id="resultTextContainer"></div>
+
+    <!-- 신녀 프라이빗 해답소 -->
+    <section id="chatSection" aria-label="명경 프라이빗 해답소">
+      <div class="chat-header">
+        <h2>명경 프라이빗 해답소</h2>
+        <p>누구에게도 말 못할 고민, 내 사주에 맞춰 신녀에게 직접 물어보세요.</p>
+      </div>
+
+      <div id="chatHistory">
+        <div class="chat-row bot" id="defaultWelcomeMsg">
+          <img src="/assets/myeongkyung-emblem.svg" class="profile-img" alt="명경 신녀 심볼">
+          <div class="msg-content">
+            <div class="sender-name">신녀</div>
+            <div class="msg-text">이렇게 만난 것도 인연이겠지요. 편안한 마음으로 질문을 남겨보세요.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="quick-chips" aria-label="빠른 추천 질문">
+        <button type="button" class="quick-chip" onclick="selectQuickQuestion('올해 재물운 흐름과 주의할 달이 궁금합니다.')">올해 재물운 흐름은?</button>
+        <button type="button" class="quick-chip" onclick="selectQuickQuestion('이직이나 새로운 사업을 시작하기 좋은 시기는 언제인가요?')">이직·사업 타이밍</button>
+        <button type="button" class="quick-chip" onclick="selectQuickQuestion('연애운과 좋은 인연이 들어오는 시기가 궁금합니다.')">연애·결혼 인연</button>
+        <button type="button" class="quick-chip" onclick="selectQuickQuestion('내 사주에 부족한 오행과 일상 속 개운법을 알려주세요.')">부족한 오행·개운법</button>
+      </div>
+
+      <div class="chat-input-bar">
+        <textarea id="chatInput" rows="1" placeholder="마음속 궁금증을 편히 적어보세요..." onkeypress="handleChatEnter(event)"></textarea>
+        <button type="button" id="sendChatBtn" onclick="sendChatMessage()">전송</button>
+      </div>
+    </section>
+
+    <div id="authSection" style="display: none; margin-top: 32px; margin-bottom: 24px; border-top: 1px solid var(--mk-border); padding-top: 28px;">
+      <div style="text-align:center; margin-bottom: 18px;">
+        <div style="font-family: var(--mk-font-serif); font-size: 1.22rem; font-weight: 800; color: var(--mk-ink); margin-bottom: 6px;">더 깊은 혜안이 필요하신가요?</div>
+        <div style="font-size: 0.84rem; color: var(--mk-muted);">명경을 친구에게 공유해주시면, 신녀와의 대화를 1회 더 이어갈 수 있습니다.</div>
+      </div>
+      <div style="background: var(--mk-surface-muted); padding: 20px 18px; border-radius: var(--mk-radius-md); border: 1px solid var(--mk-border); text-align: center;">
+        <button type="button" id="rewardBtn" class="btn" onclick="getRewardByShare()" style="display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 48px; padding: 12px; font-size: 0.96rem; font-weight: 700; background: #FEE500; color: #191919; border-radius: 8px; border: none;">
+          <svg viewBox="0 0 32 32" width="20" height="20" xmlns="http://www.w3.org/2000/svg"><path d="M16 4.64c-6.96 0-12.64 4.48-12.64 10.08 0 3.52 2.16 6.64 5.44 8.48l-1.12 4.16c-.16.56.48 1.04.96.72l4.8-3.2c.8.24 1.68.32 2.56.32 6.96 0 12.64-4.48 12.64-10.08S22.96 4.64 16 4.64z" fill="#191919"/></svg>
+          카카오톡 공유하고 1회 질문권 받기
+        </button>
+        <div id="rewardTimer" style="display:none; font-size: 0.92rem; color: var(--mk-accent); margin-top: 14px; font-weight: 700; font-family: var(--mk-font-serif);"></div>
       </div>
     </div>
-  </div>
 
-  <div id="columnSection" style="margin-top: 50px; padding: 30px 20px; background: #faf9f7; border-radius: 12px; border: 1px solid #e8e5e0;">
-    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; padding-bottom: 10px; border-bottom: 2px solid #eaeaea;">
-      <h3 style="font-family: 'Nanum Myeongjo', serif; font-size: 1.25rem; font-weight: 800; color: #222; margin: 0;">
-        명경 운세 칼럼 📖
-      </h3>
-      <a href="/column/" style="font-size: 0.8rem; color: #903c31; text-decoration: none; font-weight: 600;">전체 아카이브 ➔</a>
-    </div>
-    <ul style="list-style-type: none; padding: 0; margin: 0;">
-      <li style="margin-bottom: 18px; padding-bottom: 14px; border-bottom: 1px dashed #e5e2dc;">
-        <a href="/column/saju-basics.html" style="text-decoration: none; color: #222; font-size: 0.95rem; display: block; font-weight: 600; margin-bottom: 4px;">
-          <span style="color: #903c31; margin-right: 6px; font-size: 0.8rem;">▶</span> 사주팔자란 무엇인가? 명리학 기초 완벽 가이드
-        </a>
-        <div style="font-size: 0.82rem; color: #666; padding-left: 18px; line-height: 1.5;">연주·월주·일주·시주 네 기둥과 천간·지지 여덟 글자가 의미하는 선천적 기질 분석 원리를 알아봅니다.</div>
-      </li>
-      <li style="margin-bottom: 18px; padding-bottom: 14px; border-bottom: 1px dashed #e5e2dc;">
-        <a href="/column/yin-yang.html" style="text-decoration: none; color: #222; font-size: 0.95rem; display: block; font-weight: 600; margin-bottom: 4px;">
-          <span style="color: #903c31; margin-right: 6px; font-size: 0.8rem;">▶</span> 음양오행(陰陽五行)의 이해: 우주의 기본 원리
-        </a>
-        <div style="font-size: 0.82rem; color: #666; padding-left: 18px; line-height: 1.5;">사주명리학의 근간이 되는 음양과 오행의 상생상극 원리를 통해 내 기질과 운명의 흐름을 이해합니다.</div>
-      </li>
-      <li style="margin-bottom: 18px; padding-bottom: 14px; border-bottom: 1px dashed #e5e2dc;">
-        <a href="/column/five-elements.html" style="text-decoration: none; color: #222; font-size: 0.95rem; display: block; font-weight: 600; margin-bottom: 4px;">
-          <span style="color: #903c31; margin-right: 6px; font-size: 0.8rem;">▶</span> 내 사주에 부족한 오행(목화토금수) 채우는 개운법
-        </a>
-        <div style="font-size: 0.82rem; color: #666; padding-left: 18px; line-height: 1.5;">목·화·토·금·수 오행의 결핍과 과다가 삶에 미치는 영향과 일상 속 습관을 통한 균형 회복 비법을 소개합니다.</div>
-      </li>
-      <li style="margin-bottom: 18px; padding-bottom: 14px; border-bottom: 1px dashed #e5e2dc;">
-        <a href="/column/2026-fortune.html" style="text-decoration: none; color: #222; font-size: 0.95rem; display: block; font-weight: 600; margin-bottom: 4px;">
-          <span style="color: #903c31; margin-right: 6px; font-size: 0.8rem;">▶</span> 2026년 병오년(丙午年) 띠별 운세 미리보기
-        </a>
-        <div style="font-size: 0.82rem; color: #666; padding-left: 18px; line-height: 1.5;">강렬한 불(火)의 기운이 들어오는 병오년, 12간지 띠별로 주의해야 할 점과 기회를 잡는 시기를 정리했습니다.</div>
-      </li>
-      <li style="margin-bottom: 18px; padding-bottom: 14px; border-bottom: 1px dashed #e5e2dc;">
-        <a href="/column/wealth-luck.html" style="text-decoration: none; color: #222; font-size: 0.95rem; display: block; font-weight: 600; margin-bottom: 4px;">
-          <span style="color: #903c31; margin-right: 6px; font-size: 0.8rem;">▶</span> 재물운을 끌어올리는 풍수 인테리어 꿀팁
-        </a>
-        <div style="font-size: 0.82rem; color: #666; padding-left: 18px; line-height: 1.5;">새는 돈을 막고 재물고(財庫)의 기운을 활성화하는 현관, 침실 배치 및 지갑 색상 선택 가이드를 확인하세요.</div>
-      </li>
-      <li style="margin-bottom: 18px; padding-bottom: 14px; border-bottom: 1px dashed #e5e2dc;">
-        <a href="/column/daeun-change.html" style="text-decoration: none; color: #222; font-size: 0.95rem; display: block; font-weight: 600; margin-bottom: 4px;">
-          <span style="color: #903c31; margin-right: 6px; font-size: 0.8rem;">▶</span> 대운(大運)이 바뀔 때 나타나는 3가지 결정적 징조
-        </a>
-        <div style="font-size: 0.82rem; color: #666; padding-left: 18px; line-height: 1.5;">10년 주기로 찾아오는 대운의 교차점에서 환경과 인간관계가 변화하는 신호와 현명한 대처법을 알아봅니다.</div>
-      </li>
-      <li style="margin-bottom: 18px; padding-bottom: 14px; border-bottom: 1px dashed #e5e2dc;">
-        <a href="/column/dohwa-hongyeom.html" style="text-decoration: none; color: #222; font-size: 0.95rem; display: block; font-weight: 600; margin-bottom: 4px;">
-          <span style="color: #903c31; margin-right: 6px; font-size: 0.8rem;">▶</span> 도화살과 홍염살: 이성을 끌어당기는 치명적인 매력의 특징
-        </a>
-        <div style="font-size: 0.82rem; color: #666; padding-left: 18px; line-height: 1.5;">현대 사회에서 인기와 재물로 승화되는 도화살과 홍염살의 차이점 및 매력 어필 활용법을 소개합니다.</div>
-      </li>
-      <li style="margin-bottom: 18px; padding-bottom: 14px; border-bottom: 1px dashed #e5e2dc;">
-        <a href="/column/heaven-earth.html" style="text-decoration: none; color: #222; font-size: 0.95rem; display: block; font-weight: 600; margin-bottom: 4px;">
-          <span style="color: #903c31; margin-right: 6px; font-size: 0.8rem;">▶</span> 천간(天干)과 지지(地支): 사주 여덟 글자의 비밀
-        </a>
-        <div style="font-size: 0.82rem; color: #666; padding-left: 18px; line-height: 1.5;">하늘의 기운(천간)과 땅의 기운(지지)의 차이점, 그리고 이상과 현실의 괴리를 해석하는 방법을 안내합니다.</div>
-      </li>
-      <li style="margin-bottom: 18px; padding-bottom: 14px; border-bottom: 1px dashed #e5e2dc;">
-        <a href="/column/yongsin.html" style="text-decoration: none; color: #222; font-size: 0.95rem; display: block; font-weight: 600; margin-bottom: 4px;">
-          <span style="color: #903c31; margin-right: 6px; font-size: 0.8rem;">▶</span> 사주 용신(用神)이란? 내 인생의 막힌 운을 뚫어주는 수호신
-        </a>
-        <div style="font-size: 0.82rem; color: #666; padding-left: 18px; line-height: 1.5;">사주 분석의 핵심인 용신의 정확한 개념과 내 사주의 불균형을 바로잡아 개운하는 원리를 설명합니다.</div>
-      </li>
-      <li style="margin-bottom: 18px; padding-bottom: 14px; border-bottom: 1px dashed #e5e2dc;">
-        <a href="/column/wonjin.html" style="text-decoration: none; color: #222; font-size: 0.95rem; display: block; font-weight: 600; margin-bottom: 4px;">
-          <span style="color: #903c31; margin-right: 6px; font-size: 0.8rem;">▶</span> 원진살과 상극: 지독하게 얽히는 인간관계의 비밀
-        </a>
-        <div style="font-size: 0.82rem; color: #666; padding-left: 18px; line-height: 1.5;">사람을 미워하게 만드는 원진살과 오행 상극의 의미를 파악하고, 악연에 지혜롭게 대처하는 법을 알아봅니다.</div>
-      </li>
-      <li style="margin-bottom: 18px; padding-bottom: 14px; border-bottom: 1px dashed #e5e2dc;">
-        <a href="/column/sipsin-guide.html" style="text-decoration: none; color: #222; font-size: 0.95rem; display: block; font-weight: 600; margin-bottom: 4px;">
-          <span style="color: #903c31; margin-right: 6px; font-size: 0.8rem;">▶</span> 십신(十神) 완벽 가이드: 비겁·식상·재성·관성·인성이란?
-        </a>
-        <div style="font-size: 0.82rem; color: #666; padding-left: 18px; line-height: 1.5;">일간을 기준으로 나뉘는 다섯 가지 십신 그룹의 성향과 식상생재·관인상생 등 핵심 구조를 분석합니다.</div>
-      </li>
-      <li style="margin-bottom: 18px; padding-bottom: 14px; border-bottom: 1px dashed #e5e2dc;">
-        <a href="/column/samjae-truth.html" style="text-decoration: none; color: #222; font-size: 0.95rem; display: block; font-weight: 600; margin-bottom: 4px;">
-          <span style="color: #903c31; margin-right: 6px; font-size: 0.8rem;">▶</span> 삼재(三災)의 오해와 진실: 들삼재·눌삼재·날삼재 현명하게 넘기는 법
-        </a>
-        <div style="font-size: 0.82rem; color: #666; padding-left: 18px; line-height: 1.5;">9년 주기로 찾아오는 삼재의 명리학적 원리와 복삼재·악삼재를 구분하는 실전 기준을 안내합니다.</div>
-      </li>
-      <li style="margin-bottom: 18px; padding-bottom: 14px; border-bottom: 1px dashed #e5e2dc;">
-        <a href="/column/career-aptitude.html" style="text-decoration: none; color: #222; font-size: 0.95rem; display: block; font-weight: 600; margin-bottom: 4px;">
-          <span style="color: #903c31; margin-right: 6px; font-size: 0.8rem;">▶</span> 사주로 보는 직업 적성과 사업운: 직장인 사주 vs 사업가 사주
-        </a>
-        <div style="font-size: 0.82rem; color: #666; padding-left: 18px; line-height: 1.5;">관성·인성 중심의 조직형 사주와 식상·편재 중심의 사업가 사주의 차이점 및 창업 적기를 알아봅니다.</div>
-      </li>
-      <li style="margin-bottom: 18px; padding-bottom: 14px; border-bottom: 1px dashed #e5e2dc;">
-        <a href="/column/marriage-timing.html" style="text-decoration: none; color: #222; font-size: 0.95rem; display: block; font-weight: 600; margin-bottom: 4px;">
-          <span style="color: #903c31; margin-right: 6px; font-size: 0.8rem;">▶</span> 사주로 보는 연애와 결혼 적기: 배우자 복과 인연이 들어오는 시기
-        </a>
-        <div style="font-size: 0.82rem; color: #666; padding-left: 18px; line-height: 1.5;">배우자궁(일지)과 배우자 별의 흐름을 통해 결혼이 성사되는 운의 신호와 오행 궁합 원리를 설명합니다.</div>
-      </li>
-      <li>
-        <a href="/column/health-saju.html" style="text-decoration: none; color: #222; font-size: 0.95rem; display: block; font-weight: 600; margin-bottom: 4px;">
-          <span style="color: #903c31; margin-right: 6px; font-size: 0.8rem;">▶</span> 오행과 건강운: 내 사주에 약한 장기와 체질별 건강 관리법
-        </a>
-        <div style="font-size: 0.82rem; color: #666; padding-left: 18px; line-height: 1.5;">목·화·토·금·수 오행과 인체 오장육부의 연결 고리를 파악하고 체질별 건강 균형을 맞추는 습관을 소개합니다.</div>
-      </li>
-    </ul>
-  </div>
+    <!-- 실제 내담자 후기 -->
+    <section class="review-section" aria-label="실제 내담자 후기">
+      <div class="review-header">
+        <h2>실제 내담자 후기</h2>
+        <p>명경을 경험하신 분들의 진솔한 이야기입니다.</p>
+      </div>
+      <div class="marquee-wrapper">
+        <div class="marquee-track">
+          <div class="review-card">
+            <div class="review-top"><span class="review-stars" aria-label="별점 5점">★★★★★</span><span class="review-date">2026.07.28</span></div>
+            <div class="review-text">"답답했던 재물운의 흐름을 정확히 짚어주셔서 속이 뻥 뚫렸습니다. 조언해주신 시기를 잘 참고할게요!"</div>
+            <div class="review-author"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>김*민</div>
+          </div>
+          <div class="review-card">
+            <div class="review-top"><span class="review-stars" aria-label="별점 5점">★★★★★</span><span class="review-date">2026.07.28</span></div>
+            <div class="review-text">"정말 잘 맞네요. 특히 제 성향과 장단점을 예리하게 지적해주시고 실행 방법까지 알려주심에 놀랐습니다."</div>
+            <div class="review-author"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>송*우</div>
+          </div>
+          <div class="review-card">
+            <div class="review-top"><span class="review-stars" aria-label="별점 5점">★★★★★</span><span class="review-date">2026.07.27</span></div>
+            <div class="review-text">"무료 풀이 퀄리티에 놀라서 신녀 해답소 상담까지 이용해 봤어요. 지금 고민하던 방향을 명쾌하게 짚어주셔서 큰 위로가 됐습니다."</div>
+            <div class="review-author"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>장*진</div>
+          </div>
+          <div class="review-card">
+            <div class="review-top"><span class="review-stars" aria-label="별점 5점">★★★★★</span><span class="review-date">2026.07.27</span></div>
+            <div class="review-text">"이런 거 잘 안 믿는데 신뢰가 갑니다. 반신반의하며 남편 것도 봤는데 둘의 관계를 너무 정확히 푸셔서 소름 돋았어요."</div>
+            <div class="review-author"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>최*영</div>
+          </div>
+          <div class="review-card">
+            <div class="review-top"><span class="review-stars" aria-label="별점 5점">★★★★★</span><span class="review-date">2026.07.26</span></div>
+            <div class="review-text">"기질 내용 참고하기가 참 좋은 것 같아요. 요즘 이직 재선택 길에 서있는데 참고하여 잘 살겠습니다. 감사합니다."</div>
+            <div class="review-author"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>박*희</div>
+          </div>
+          <!-- Seamless loop duplicate -->
+          <div class="review-card" aria-hidden="true">
+            <div class="review-top"><span class="review-stars">★★★★★</span><span class="review-date">2026.07.28</span></div>
+            <div class="review-text">"답답했던 재물운의 흐름을 정확히 짚어주셔서 속이 뻥 뚫렸습니다. 조언해주신 시기를 잘 참고할게요!"</div>
+            <div class="review-author"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>김*민</div>
+          </div>
+          <div class="review-card" aria-hidden="true">
+            <div class="review-top"><span class="review-stars">★★★★★</span><span class="review-date">2026.07.28</span></div>
+            <div class="review-text">"정말 잘 맞네요. 특히 제 성향과 장단점을 예리하게 지적해주시고 실행 방법까지 알려주심에 놀랐습니다."</div>
+            <div class="review-author"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>송*우</div>
+          </div>
+          <div class="review-card" aria-hidden="true">
+            <div class="review-top"><span class="review-stars">★★★★★</span><span class="review-date">2026.07.27</span></div>
+            <div class="review-text">"무료 풀이 퀄리티에 놀라서 신녀 해답소 상담까지 이용해 봤어요. 지금 고민하던 방향을 명쾌하게 짚어주셔서 큰 위로가 됐습니다."</div>
+            <div class="review-author"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>장*진</div>
+          </div>
+          <div class="review-card" aria-hidden="true">
+            <div class="review-top"><span class="review-stars">★★★★★</span><span class="review-date">2026.07.27</span></div>
+            <div class="review-text">"이런 거 잘 안 믿는데 신뢰가 갑니다. 반신반의하며 남편 것도 봤는데 둘의 관계를 너무 정확히 푸셔서 소름 돋았어요."</div>
+            <div class="review-author"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>최*영</div>
+          </div>
+          <div class="review-card" aria-hidden="true">
+            <div class="review-top"><span class="review-stars">★★★★★</span><span class="review-date">2026.07.26</span></div>
+            <div class="review-text">"기질 내용 참고하기가 참 좋은 것 같아요. 요즘 이직 재선택 길에 서있는데 참고하여 잘 살겠습니다. 감사합니다."</div>
+            <div class="review-author"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>박*희</div>
+          </div>
+        </div>
+      </div>
+    </section>
 
-  <section style="margin-top: 35px; padding: 30px 20px; background: #ffffff; border-radius: 12px; border: 1px solid #e8e5e0; line-height: 1.75; color: #444; font-size: 0.9rem; word-break: keep-all;">
-    <h2 style="font-family: 'Nanum Myeongjo', serif; font-size: 1.2rem; font-weight: 800; color: #222; margin-bottom: 15px; padding-bottom: 10px; border-bottom: 2px solid #eaeaea;">
-      정통 명리학 기반 사주 분석 원리와 활용 가이드
-    </h2>
-    <p style="margin-bottom: 12px;">
-      <strong>명경(明鏡)</strong>은 사람이 태어난 연(年), 월(月), 일(日), 시(時)의 네 가지 기둥인 사주(四柱)와 여덟 글자인 팔자(八字)를 정통 자평명리학 원리에 따라 정밀하게 도출하는 운세 분석 서비스입니다. 인간의 삶은 타고난 선천적 기질인 '사주 원국'과 시간의 흐름에 따라 변화하는 후천적 환경인 '대운(大運)' 및 '세운(歲運)'의 상호작용으로 결정됩니다.
-    </p>
-    <p style="margin-bottom: 12px;">
-      많은 분들이 사주를 단순한 미래 예언으로 오해하곤 하지만, 명리학의 진정한 가치는 자신의 사주에 흐르는 <strong>목(木)·화(火)·토(土)·금(金)·수(水) 오행의 균형(중화, 中和)</strong>을 파악하는 데 있습니다. 특정 오행이 과다하거나 결핍될 경우 성격적 편향이나 재물·인간관계의 정체가 발생할 수 있으며, 이를 조절해 주는 핵심 기운인 <strong>용신(用神)</strong>을 찾아 일상 속 습관과 의사결정에 반영하는 것이 개운(開運)의 핵심입니다.
-    </p>
-    <p style="margin-bottom: 25px;">
-      명경은 만세력 알고리즘을 통해 일간(日干)의 강약, 격국(格局), 십신(十神)의 배치를 분석한 뒤, 올해의 세운 흐름과 맞물려 재물운, 사업운, 직업적 적성이 어떻게 발현되는지 구체적인 행동 지침과 함께 제시합니다.
-    </p>
+    <!-- 대표 추천 칼럼 6선 + 전체 아카이브 CTA (P1 #6) -->
+    <section id="columnSection" class="column-showcase" aria-label="명경 추천 칼럼">
+      <div class="column-showcase-head">
+        <h3>
+          <svg class="mk-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          명경 추천 칼럼
+        </h3>
+        <a href="/column/" style="font-size: 0.8rem; color: var(--mk-accent); text-decoration: none; font-weight: 700;">전체 보기 ➔</a>
+      </div>
 
-    <h3 style="font-family: 'Nanum Myeongjo', serif; font-size: 1.1rem; font-weight: 800; color: #222; margin-bottom: 15px; padding-bottom: 8px; border-bottom: 1px solid #eee;">
-      자주 묻는 질문 (FAQ)
-    </h3>
-    <div style="margin-bottom: 15px;">
-      <strong style="color: #903c31; display: block; margin-bottom: 4px;">Q1. 태어난 시간(시주)을 정확히 모르면 사주 정확도가 떨어지나요?</strong>
-      <p style="margin: 0; font-size: 0.86rem; color: #555;">
-        사주팔자 여덟 글자 중 태어난 시간(시주)을 모르더라도 연주, 월주, 일주 여섯 글자(삼주, 三柱)만으로도 타고난 일간의 기질과 사회운, 대운의 흐름을 약 75~80% 이상 정확하게 분석할 수 있습니다. 특히 사주의 핵심 기준점인 '일간(본인)'과 계절적 환경을 뜻하는 '월지'는 생년월일만으로 확정되므로, 시간 모름에 체크하셔도 신뢰도 높은 풀이를 확인하실 수 있습니다.
+      <div class="column-mini-grid">
+        <a href="/column/saju-basics.html" class="column-mini-card">
+          <span class="column-mini-cat">명리학 기초</span>
+          <div class="column-mini-title">사주팔자란 무엇인가? 명리학 기초 완벽 가이드</div>
+          <p class="column-mini-desc">연·월·일·시 네 기둥과 여덟 글자의 구조를 도표와 함께 이해합니다.</p>
+        </a>
+        <a href="/column/yongsin.html" class="column-mini-card">
+          <span class="column-mini-cat">명리학 기초</span>
+          <div class="column-mini-title">사주 용신(用神)이란? 막힌 운을 뚫는 수호신</div>
+          <p class="column-mini-desc">억부·조후용신 판별 원리와 실전 명식 균형 회복법을 설명합니다.</p>
+        </a>
+        <a href="/column/five-elements.html" class="column-mini-card">
+          <span class="column-mini-cat">오행과 개운법</span>
+          <div class="column-mini-title">내 사주에 부족한 오행(목화토금수) 채우는 법</div>
+          <p class="column-mini-desc">상생·상극 원리와 일상 속 색상·공간·습관 개운 비법을 소개합니다.</p>
+        </a>
+        <a href="/column/2026-fortune.html" class="column-mini-card">
+          <span class="column-mini-cat">운의 흐름</span>
+          <div class="column-mini-title">2026년 병오년(丙午年) 띠별 운세 미리보기</div>
+          <p class="column-mini-desc">강렬한 화(火)의 해, 12띠별 핵심 기회와 전환기 대비 전략을 담았습니다.</p>
+        </a>
+        <a href="/column/wealth-luck.html" class="column-mini-card">
+          <span class="column-mini-cat">재물과 인연</span>
+          <div class="column-mini-title">재물운을 끌어올리는 풍수 인테리어 꿀팁</div>
+          <p class="column-mini-desc">현관·침실 배치와 용신별 지갑 색상으로 새는 돈을 막는 실전 팁.</p>
+        </a>
+        <a href="/column/daeun-change.html" class="column-mini-card">
+          <span class="column-mini-cat">운의 흐름</span>
+          <div class="column-mini-title">대운(大運)이 바뀔 때 나타나는 3가지 징조</div>
+          <p class="column-mini-desc">10년 주기 대운 교차점에서 찾아오는 변화의 신호와 대처법을 짚어봅니다.</p>
+        </a>
+      </div>
+
+      <a href="/column/" class="column-all-cta">
+        명리학 칼럼 15편 전체 보기
+        <svg class="mk-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+      </a>
+    </section>
+
+    <!-- 정통 명리학 안내 & FAQ (애드센스·SEO 텍스트 보존 + 아코디언 압축) -->
+    <section class="guide-section">
+      <h2>정통 명리학 기반 사주 분석 원리와 활용 가이드</h2>
+      <p style="margin-bottom: 10px;">
+        <strong>명경(明鏡)</strong>은 사람이 태어난 연(年), 월(月), 일(日), 시(時)의 네 가지 기둥인 사주(四柱)와 여덟 글자인 팔자(八字)를 정통 자평명리학 원리에 따라 정밀하게 도출하는 운세 분석 서비스입니다. 인간의 삶은 타고난 선천적 기질인 '사주 원국'과 시간의 흐름에 따라 변화하는 후천적 환경인 '대운(大運)' 및 '세운(歲運)'의 상호작용으로 결정됩니다.
       </p>
-    </div>
-    <div style="margin-bottom: 15px;">
-      <strong style="color: #903c31; display: block; margin-bottom: 4px;">Q2. 양력과 음력 중 어떤 기준으로 입력해야 하나요?</strong>
-      <p style="margin: 0; font-size: 0.86rem; color: #555;">
-        사주 명리학의 월(月) 구분은 음력이 아닌 태양의 위치를 기준으로 하는 24절기(절기력)를 따릅니다. 명경 시스템은 양력과 음력 변환 만세력 데이터를 모두 내장하고 있으므로, 본인이 알고 계신 양력 또는 음력 생일을 선택하여 입력하시면 자동으로 절기 기준에 맞춘 정확한 사주 명식을 산출합니다.
+      <p style="margin-bottom: 10px;">
+        명리학의 진정한 가치는 자신의 사주에 흐르는 <strong>목(木)·화(火)·토(土)·금(金)·수(水) 오행의 균형(중화, 中和)</strong>을 파악하는 데 있습니다. 특정 오행이 과다하거나 결핍될 경우 이를 조절해 주는 핵심 기운인 <strong>용신(用神)</strong>을 찾아 일상 속 습관과 의사결정에 반영하는 것이 개운(開運)의 핵심입니다.
       </p>
-    </div>
-    <div style="margin-bottom: 15px;">
-      <strong style="color: #903c31; display: block; margin-bottom: 4px;">Q3. 용신(用神)이란 무엇이며 왜 중요한가요?</strong>
-      <p style="margin: 0; font-size: 0.86rem; color: #555;">
-        용신은 내 사주 원국의 오행 불균형을 바로잡아 주고 막힌 운의 흐름을 뚫어주는 '가장 필요한 핵심 오행'을 뜻합니다. 사주에 물(水)이 너무 많아 차가운 명식이라면 따뜻하게 데워줄 불(火) 기운이 용신이 되며, 자신의 용신에 해당하는 색상, 방향, 생활 습관을 가까이할 때 심리적 안정과 긍정적인 변화를 이끌어낼 수 있습니다.
+      <p style="margin-bottom: 0;">
+        명경은 만세력 알고리즘을 통해 일간(日干)의 강약, 격국(格局), 십신(十神)의 배치를 분석한 뒤, 올해의 세운 흐름과 맞물려 재물운, 사업운, 직업적 적성이 어떻게 발현되는지 구체적인 행동 지침과 함께 제시합니다.
       </p>
-    </div>
-    <div>
-      <strong style="color: #903c31; display: block; margin-bottom: 4px;">Q4. 입력한 생년월일과 상담 내용은 안전하게 보호되나요?</strong>
-      <p style="margin: 0; font-size: 0.86rem; color: #555;">
-        명경에서 입력하시는 이름, 생년월일시 및 상담 질문 내용은 일회성 사주 연산과 답변 생성에만 사용되며, 별도의 회원가입이나 외부 데이터베이스에 영구 저장되지 않습니다. '내 정보 기억하기' 기능 역시 사용자 본인의 브라우저(LocalStorage)에만 안전하게 보관됩니다.
-      </p>
-    </div>
-  </section>
 
-  <!-- 👇 애드센스 정책 준수용 Footer 영역 (독립 정적 페이지 직접 연결) 👇 -->
-  <footer style="margin-top: 40px; padding-top: 25px; border-top: 1px solid #e8e5e0; text-align: center; font-size: 0.78rem; color: #888; line-height: 1.6;">
-    <div style="margin-bottom: 10px; font-weight: 500;">
-      <a href="/privacy.html" style="color: #555; text-decoration: none; margin: 0 8px;">개인정보처리방침</a> |
-      <a href="/terms.html" style="color: #555; text-decoration: none; margin: 0 8px;">이용약관</a> |
-      <a href="/column/" style="color: #555; text-decoration: none; margin: 0 8px;">명리학 칼럼</a>
-    </div>
-    <p style="margin-bottom: 6px;">
-      명경(明鏡)의 모든 사주 및 운세 분석 결과는 정통 명리학 이론을 바탕으로 한 참고 자료이며, 중요한 의사결정에 대한 법적·의학적·재무적 책임을 지지 않습니다.
-    </p>
-    <p style="margin-bottom: 6px; color: #666;">
-      문의 및 제휴 연락처: <a href="mailto:wook222@nate.com" style="color: #666; text-decoration: underline;">wook222@nate.com</a>
-    </p>
-    <p style="margin: 0; color: #aaa;">
-      © 2026 명경 (MyeongKyung). All rights reserved.
-    </p>
-  </footer>
-  
-</div>
+      <h3>자주 묻는 질문 (FAQ)</h3>
+      <details class="faq-item" open>
+        <summary>Q1. 태어난 시간(시주)을 정확히 모르면 사주 정확도가 떨어지나요?</summary>
+        <p>사주팔자 여덟 글자 중 태어난 시간(시주)을 모르더라도 연주, 월주, 일주 여섯 글자(삼주, 三柱)만으로도 타고난 일간의 기질과 사회운, 대운의 흐름을 약 75~80% 이상 정확하게 분석할 수 있습니다. 특히 사주의 핵심 기준점인 '일간(본인)'과 계절적 환경을 뜻하는 '월지'는 생년월일만으로 확정되므로, 시간 모름에 체크하셔도 신뢰도 높은 풀이를 확인하실 수 있습니다.</p>
+      </details>
+      <details class="faq-item">
+        <summary>Q2. 양력과 음력 중 어떤 기준으로 입력해야 하나요?</summary>
+        <p>사주 명리학의 월(月) 구분은 음력이 아닌 태양의 위치를 기준으로 하는 24절기(절기력)를 따릅니다. 명경 시스템은 양력과 음력 변환 만세력 데이터를 모두 내장하고 있으므로, 본인이 알고 계신 양력 또는 음력 생일을 선택하여 입력하시면 자동으로 절기 기준에 맞춘 정확한 사주 명식을 산출합니다.</p>
+      </details>
+      <details class="faq-item">
+        <summary>Q3. 용신(用神)이란 무엇이며 왜 중요한가요?</summary>
+        <p>용신은 내 사주 원국의 오행 불균형을 바로잡아 주고 막힌 운의 흐름을 뚫어주는 '가장 필요한 핵심 오행'을 뜻합니다. 사주에 물(水)이 너무 많아 차가운 명식이라면 따뜻하게 데워줄 불(火) 기운이 용신이 되며, 자신의 용신에 해당하는 색상, 방향, 생활 습관을 가까이할 때 심리적 안정과 긍정적인 변화를 이끌어낼 수 있습니다.</p>
+      </details>
+      <details class="faq-item">
+        <summary>Q4. 입력한 생년월일과 상담 내용은 안전하게 보호되나요?</summary>
+        <p>명경에서 입력하시는 이름, 생년월일시 및 상담 질문 내용은 일회성 사주 연산과 답변 생성에만 사용되며, 별도의 회원가입이나 외부 데이터베이스에 영구 저장되지 않습니다. '내 정보 기억하기' 기능 역시 사용자 본인의 브라우저(LocalStorage)에만 안전하게 보관됩니다.</p>
+      </details>
+    </section>
+
+    <!-- 공통 Footer -->
+    <footer class="mk-footer">
+      <div class="mk-footer-links">
+        <a href="/privacy.html">개인정보처리방침</a>
+        <a href="/terms.html">이용약관</a>
+        <a href="/column/">명리학 칼럼</a>
+      </div>
+      <p>명경(明鏡)의 모든 사주 및 운세 분석 결과는 정통 명리학 이론을 바탕으로 한 참고 자료이며, 중요한 의사결정에 대한 법적·의학적·재무적 책임을 지지 않습니다.</p>
+      <p>문의 및 제휴 연락처: <a href="mailto:wook222@nate.com" style="color: var(--mk-ink-soft); text-decoration: underline;">wook222@nate.com</a></p>
+      <p class="mk-copy">© 2026 명경 (MyeongKyung). All rights reserved.</p>
+    </footer>
+  </main>
 
 <script>
   const GAS_API_URL = "https://script.google.com/macros/s/AKfycbycYMPdUJWF_BzkCOPpmsplCgRXG9c0511ajIFgQC3qe-Ar8XAZ98yD41zmtjffhMbc2A/exec"; 
+  const EMBLEM_SRC = "/assets/myeongkyung-emblem.svg";
   let currentLoadedSajuKey = "";
   let currentTextForAI = "";
   let isSharing = false;
@@ -440,17 +1094,53 @@
   let freeChatCount = parseInt(localStorage.getItem('mk_freeChatCount') || '0', 10);
   const MAX_FREE_CHAT = 3;
 
+  function setCalendarType(val, skipReset) {
+    const normalized = val === 'lunar' ? 'lunar' : 'solar';
+    document.getElementById('calendarType').value = normalized;
+    document.querySelectorAll('.seg-btn[data-cal]').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.cal === normalized);
+    });
+    if (!skipReset) resetSajuTable();
+  }
+
+  function selectQuickQuestion(questionText) {
+    const chatInput = document.getElementById('chatInput');
+    if (chatInput.disabled) {
+      Swal.fire('알림', `무료 ${MAX_FREE_CHAT}회 상담이 모두 종료되었습니다. 아래 버튼을 눌러 친구에게 카카오톡으로 공유하시면 질문권이 충전됩니다.`, 'info');
+      document.getElementById('authSection').style.display = 'block';
+      return;
+    }
+    chatInput.value = questionText;
+    const name = document.getElementById('userName').value.trim();
+    const date = document.getElementById('userDate').value.trim();
+    const time = document.getElementById('userTime').value;
+    const unknownTime = document.getElementById('unknownTime').checked;
+    if (name && date.length === 8 && !isNaN(date) && (time || unknownTime)) {
+      sendChatMessage();
+    } else {
+      chatInput.focus();
+      Swal.fire({
+        toast: true,
+        position: 'top',
+        icon: 'info',
+        title: '질문이 입력되었습니다. 상단 생년월일 입력 후 전송을 눌러주세요.',
+        showConfirmButton: false,
+        timer: 2600
+      });
+    }
+  }
+
   window.onload = function() {
     const urlParams = new URLSearchParams(window.location.search);
     if (urlParams.get('shared') === 'true') {
       const inviter = urlParams.get('by');
       if (inviter) {
         Swal.fire({
-          title: '초대장이 도착했습니다 💌',
-          html: `<b style="color:#903c31; font-size:1.1rem;">${escapeHtml(inviter)}</b>님이 명경 프라이빗 해답소로<br>당신을 초대했습니다.<br><br>지금 바로 내 운명을 확인해보세요.`,
+          title: '초대장이 도착했습니다',
+          html: `<b style="color:#8c3b30; font-size:1.1rem;">${escapeHtml(inviter)}</b>님이 명경 프라이빗 해답소로<br>당신을 초대했습니다.<br><br>지금 바로 내 운명을 확인해보세요.`,
           icon: 'success',
           confirmButtonText: '내 사주 무료로 보기',
-          confirmButtonColor: '#3e3a39'
+          confirmButtonColor: '#36312f'
         }).then(() => {
           document.getElementById('userName').focus();
         });
@@ -462,7 +1152,7 @@
       document.getElementById('userName').value = localStorage.getItem('savedName'); 
       document.getElementById('userGender').value = localStorage.getItem('savedGender') || 'M'; 
       document.getElementById('userDate').value = localStorage.getItem('savedDate');
-      if(localStorage.getItem('savedCal')) document.getElementById('calendarType').value = localStorage.getItem('savedCal');
+      if(localStorage.getItem('savedCal')) setCalendarType(localStorage.getItem('savedCal'), true);
       if(localStorage.getItem('unknownTime') === 'true') { 
         document.getElementById('unknownTime').checked = true; 
         toggleTimeInput(); 
@@ -497,7 +1187,7 @@
       content: {
         title: `[명경] ${userName}님의 ${category} 풀이 결과`,
         description: '내 운명을 비추는 맑은 거울, 명경에서 소름 돋는 심층 풀이를 확인해보세요.',
-        imageUrl: 'https://cdn-icons-png.flaticon.com/512/3050/3050519.png',
+        imageUrl: 'https://myeongkyung-web.vercel.app/999999.JPG',
         link: { mobileWebUrl: shareUrl, webUrl: shareUrl },
       },
       buttons: [
@@ -515,7 +1205,7 @@
       document.getElementById('authSection').style.display = 'block';
       if (welcomeMsg) {
         welcomeMsg.innerHTML = `
-          <img src="https://cdn-icons-png.flaticon.com/512/3050/3050519.png" class="profile-img" alt="신녀 프로필">
+          <img src="${EMBLEM_SRC}" class="profile-img" alt="명경 신녀 심볼">
           <div class="msg-content">
             <div class="sender-name">신녀</div>
             <div class="msg-text">무료 상담(${MAX_FREE_CHAT}회)을 모두 사용하셨군요.<br>더 깊은 대화를 원하신다면 아래 버튼을 눌러 친구에게 카카오톡으로 공유해 주시지요.</div>
@@ -524,10 +1214,10 @@
     } else {
       if (welcomeMsg) {
         welcomeMsg.innerHTML = `
-          <img src="https://cdn-icons-png.flaticon.com/512/3050/3050519.png" class="profile-img" alt="신녀 프로필">
+          <img src="${EMBLEM_SRC}" class="profile-img" alt="명경 신녀 심볼">
           <div class="msg-content">
             <div class="sender-name">신녀</div>
-            <div class="msg-text">이렇게 만난 것도 인연 이겠지요. 편안한 마음으로 <span style="color:#903c31; font-weight:bold;">질문(남은 무료: ${MAX_FREE_CHAT - freeChatCount}회)</span>을 남겨보세요.</div>
+            <div class="msg-text">이렇게 만난 것도 인연이겠지요. 편안한 마음으로 <span style="color:#8c3b30; font-weight:bold;">질문(남은 무료: ${MAX_FREE_CHAT - freeChatCount}회)</span>을 남겨보세요.</div>
           </div>`;
       }
     }
@@ -567,7 +1257,7 @@
     const cal = document.getElementById('calendarType').value; 
     const unknownTime = document.getElementById('unknownTime').checked;
     if(!name || !date || (!time && !unknownTime)) { Swal.fire('알림', '이름과 생년월일 등 기본 정보를 모두 입력해주세요.', 'warning'); return null; }
-    if(date.length !== 8 || isNaN(date)) { Swal.fire('알림', '생년월일은 숫자 8자리로 입력해주세요.<br>(예: 19810731)', 'warning'); return null; }
+    if(date.length !== 8 || isNaN(date)) { Swal.fire('알림', '생년월일은 숫자 8자리로 입력해주세요.<br>(예: 19900731)', 'warning'); return null; }
     return { name: name, gender: gender, date: date, time: time, calendar: cal, unknownTime: unknownTime };
   }
 
@@ -586,7 +1276,7 @@
     const key = `${data.name}_${data.gender}_${data.date}_${data.time}_${data.calendar}_${data.unknownTime}`;
     const sajuBox = document.getElementById('sajuTableBox');
     if (currentLoadedSajuKey !== key) {
-      sajuBox.style.display = 'block'; sajuBox.innerHTML = `<div class="text-center mystic-loading"><br>사주 원국을 도출하는 중입니다...</div>`;
+      sajuBox.style.display = 'block'; sajuBox.innerHTML = `<div class="text-center mystic-loading py-3">사주 원국을 도출하는 중입니다...</div>`;
       try { 
         data.action = "getSajuData"; 
         const sajuResult = await callGasApi(data); 
@@ -594,7 +1284,7 @@
         currentTextForAI = sajuResult.textForAI; 
         currentLoadedSajuKey = key; 
       } 
-      catch(err) { sajuBox.innerHTML = `<div class="text-center text-danger">통신 오류가 발생했습니다.</div>`; }
+      catch(err) { sajuBox.innerHTML = `<div class="text-center text-danger py-3">통신 오류가 발생했습니다.</div>`; }
     } else { sajuBox.style.opacity = 0; setTimeout(() => sajuBox.style.opacity = 1, 100); }
   }
 
@@ -612,6 +1302,7 @@
       </div>
       <div id="productCardContainer"></div>
     `;
+    resultBox.scrollIntoView({ behavior: 'smooth', block: 'start' });
     
     const key = `${data.name}_${data.gender}_${data.date}_${data.time}_${data.calendar}_${data.unknownTime}`;
     try {
@@ -722,22 +1413,22 @@
           }
 
           productCardHtml = `
-            <div style="margin-top: 40px; padding: 25px 20px; background: #ffffff; border: 1px solid #e8e8e8; border-radius: 12px; text-align: center; box-shadow: 0 4px 15px rgba(0,0,0,0.03);">
-              <div style="font-size: 0.8rem; color: #b3a18f; font-family: 'Noto Sans KR', sans-serif; letter-spacing: 1px; margin-bottom: 8px;">명경 1:1 맞춤 비방(祕方)</div>
-              <div style="font-family: 'Nanum Myeongjo', serif; font-weight: 800; font-size: 1.15rem; color: #222; margin-bottom: 12px; line-height: 1.4;">
-                ${escapeHtml(data.name)}님에게 지금 가장 필요한<br><span style="color: #903c31;">${talismanTitle}</span>
+            <div style="margin-top: 32px; padding: 24px 18px; background: #ffffff; border: 1px solid #e8e3da; border-radius: 12px; text-align: center; box-shadow: 0 4px 15px rgba(0,0,0,0.03);">
+              <div style="font-size: 0.78rem; color: #b89763; font-family: 'Noto Sans KR', sans-serif; letter-spacing: 1px; margin-bottom: 8px; font-weight: 600;">명경 1:1 맞춤 비방(祕方)</div>
+              <div style="font-family: 'Nanum Myeongjo', serif; font-weight: 800; font-size: 1.12rem; color: #1f1d1c; margin-bottom: 12px; line-height: 1.4;">
+                ${escapeHtml(data.name)}님에게 지금 가장 필요한<br><span style="color: #8c3b30;">${talismanTitle}</span>
               </div>
-              <div style="font-size: 0.9rem; color: #555; line-height: 1.6; word-break: keep-all; margin-bottom: 20px; padding: 0 10px;">${talismanDesc}</div>
-              ${safeImageUrl ? `<img src="${escapeHtml(safeImageUrl)}" alt="개운 아이템" style="max-width: 100%; height: 200px; object-fit: cover; border-radius: 8px; margin-bottom: 15px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">` : ''}
-              <div style="font-family: 'Noto Sans KR', sans-serif; font-weight: 600; font-size: 0.95rem; margin-bottom: 20px; color: #333; line-height: 1.4;">${escapeHtml(product.productName)}</div>
-              <a href="${escapeHtml(safeAffiliateUrl)}" target="_blank" rel="noopener noreferrer" style="display: block; background: #3e3a39; color: #fff; text-decoration: none; padding: 14px 0; border-radius: 6px; font-weight: 500; font-size: 0.95rem;">나만의 개운 부적 확인하기 ➔</a>
-              <div style="font-size: 0.7rem; color: #a5a5a5; margin-top: 15px; line-height: 1.4;">본 추천은 네이버 쇼핑 커넥트 활동의 일환으로<br>일정액의 수수료를 제공받을 수 있습니다.</div>
+              <div style="font-size: 0.88rem; color: #4a4643; line-height: 1.6; word-break: keep-all; margin-bottom: 18px; padding: 0 8px;">${talismanDesc}</div>
+              ${safeImageUrl ? `<img src="${escapeHtml(safeImageUrl)}" alt="개운 아이템" style="max-width: 100%; height: 200px; object-fit: cover; border-radius: 8px; margin-bottom: 14px; box-shadow: 0 2px 8px rgba(0,0,0,0.08);">` : ''}
+              <div style="font-family: 'Noto Sans KR', sans-serif; font-weight: 600; font-size: 0.94rem; margin-bottom: 18px; color: #1f1d1c; line-height: 1.4;">${escapeHtml(product.productName)}</div>
+              <a href="${escapeHtml(safeAffiliateUrl)}" target="_blank" rel="noopener noreferrer" style="display: block; background: #36312f; color: #fff; text-decoration: none; padding: 13px 0; border-radius: 8px; font-weight: 600; font-size: 0.94rem;">나만의 개운 부적 확인하기 ➔</a>
+              <div style="font-size: 0.72rem; color: #a39d96; margin-top: 14px; line-height: 1.4;">본 추천은 네이버 쇼핑 커넥트 활동의 일환으로<br>일정액의 수수료를 제공받을 수 있습니다.</div>
             </div>`;
         }
 
         const shareHtml = `
-          <div style="margin-top: 15px;">
-            <button type="button" id="shareResultBtn" style="display: flex; align-items: center; justify-content: center; gap: 8px; background: #FEE500; color: #191919; font-weight: 700; text-decoration: none; padding: 14px; border-radius: 6px; font-size: 0.95rem; font-family: 'Noto Sans KR', sans-serif; width: 100%; border: none; cursor: pointer; transition: 0.3s; box-shadow: 0 2px 8px rgba(0,0,0,0.03);">
+          <div style="margin-top: 14px;">
+            <button type="button" id="shareResultBtn" style="display: flex; align-items: center; justify-content: center; gap: 8px; background: #FEE500; color: #191919; font-weight: 700; text-decoration: none; padding: 13px; border-radius: 8px; font-size: 0.94rem; font-family: 'Noto Sans KR', sans-serif; width: 100%; border: none; cursor: pointer; min-height: 46px;">
               <svg viewBox="0 0 32 32" width="20" height="20" xmlns="http://www.w3.org/2000/svg"><path d="M16 4.64c-6.96 0-12.64 4.48-12.64 10.08 0 3.52 2.16 6.64 5.44 8.48l-1.12 4.16c-.16.56.48 1.04.96.72l4.8-3.2c.8.24 1.68.32 2.56.32 6.96 0 12.64-4.48 12.64-10.08S22.96 4.64 16 4.64z" fill="#191919"/></svg>
               친구에게 카카오톡으로 공유하기
             </button>
@@ -751,10 +1442,10 @@
         }
 
       } else {
-        streamTextDiv.innerHTML = `<div style="color:#d32f2f;">에러 발생: ${json.error || '알 수 없는 오류'}</div>`;
+        streamTextDiv.innerHTML = `<div style="color:#d32f2f;">에러 발생: ${escapeHtml(json.error || '알 수 없는 오류')}</div>`;
       }
     } catch(e) {
-       streamTextDiv.innerHTML = `<div style="color:#d32f2f;">통신 에러 발생: ${e.message}</div>`;
+       streamTextDiv.innerHTML = `<div style="color:#d32f2f;">통신 에러 발생: ${escapeHtml(e.message)}</div>`;
     }
   }
 
@@ -781,7 +1472,7 @@
     const chatId = 'chat_' + Date.now();
     chatHistory.innerHTML += `
       <div class="chat-row bot">
-        <img src="https://cdn-icons-png.flaticon.com/512/3050/3050519.png" class="profile-img" alt="신녀 프로필">
+        <img src="${EMBLEM_SRC}" class="profile-img" alt="명경 신녀 심볼">
         <div class="msg-content">
           <div class="sender-name">신녀</div>
           <div class="msg-text" id="${chatId}">${escapeHtml(data.name)}님의 마음속 궁금증을 헤아려 답변을 적어내려가는 중입니다...</div>
@@ -860,14 +1551,14 @@
         const safeChatImageUrl = product ? safeUrl(product.imageUrl) : "";
         if (product && safeChatAffiliateUrl) {
           chatHistory.innerHTML += `
-            <div class="chat-row bot" style="margin-top: 10px;">
-              <div style="width: 45px; margin-right: 15px; flex-shrink: 0;"></div> 
+            <div class="chat-row bot" style="margin-top: 8px;">
+              <div style="width: 42px; margin-right: 12px; flex-shrink: 0;"></div> 
               <div class="msg-content" style="width: 100%; max-width: 280px;">
-                <div style="background: #ffffff; border: 1px solid #e8e8e8; border-radius: 12px; padding: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.03);">
-                  <div style="font-size: 0.75rem; color: #b3a18f; font-family: 'Noto Sans KR', sans-serif; margin-bottom: 8px;">신녀의 맞춤 비방템 🎁</div>
+                <div style="background: #ffffff; border: 1px solid #e8e3da; border-radius: 12px; padding: 14px; box-shadow: 0 4px 12px rgba(0,0,0,0.03);">
+                  <div style="font-size: 0.74rem; color: #b89763; font-weight: 600; font-family: 'Noto Sans KR', sans-serif; margin-bottom: 8px;">신녀의 맞춤 비방템</div>
                   ${safeChatImageUrl ? `<img src="${escapeHtml(safeChatImageUrl)}" alt="개운 아이템" style="width: 100%; height: 120px; object-fit: cover; border-radius: 6px; margin-bottom: 10px;">` : ''}
-                  <div style="font-family: 'Noto Sans KR', sans-serif; font-weight: 600; font-size: 0.85rem; margin-bottom: 10px; color: #333; line-height: 1.3;">${escapeHtml(product.productName)}</div>
-                  <a href="${escapeHtml(safeChatAffiliateUrl)}" target="_blank" rel="noopener noreferrer" style="display: block; text-align: center; background: #903c31; color: #fff; text-decoration: none; padding: 10px 0; border-radius: 6px; font-weight: 500; font-size: 0.85rem;">기운 채우러 가기 ➔</a>
+                  <div style="font-family: 'Noto Sans KR', sans-serif; font-weight: 600; font-size: 0.86rem; margin-bottom: 10px; color: #1f1d1c; line-height: 1.35;">${escapeHtml(product.productName)}</div>
+                  <a href="${escapeHtml(safeChatAffiliateUrl)}" target="_blank" rel="noopener noreferrer" style="display: block; text-align: center; background: #8c3b30; color: #fff; text-decoration: none; padding: 10px 0; border-radius: 6px; font-weight: 600; font-size: 0.84rem;">기운 채우러 가기 ➔</a>
                 </div>
               </div>
             </div>
@@ -885,10 +1576,10 @@
           
           chatHistory.innerHTML += `
             <div class="chat-row bot">
-              <img src="https://cdn-icons-png.flaticon.com/512/3050/3050519.png" class="profile-img" alt="신녀 프로필">
+              <img src="${EMBLEM_SRC}" class="profile-img" alt="명경 신녀 심볼">
               <div class="msg-content">
                 <div class="sender-name">신녀</div>
-                <div class="msg-text" style="color: #903c31; font-weight: bold; background: #fff8f8; padding: 12px; border-radius: 8px; border: 1px dashed #f5c6c6;">
+                <div class="msg-text" style="color: #8c3b30; font-weight: 700; background: #fbf2f0; border: 1px dashed #e5b7b0;">
                   여기까지가 제가 기본으로 내어드릴 수 있는 혜안입니다. 더 내밀한 운명의 흐름을 읽고자 하신다면, 아래 버튼을 눌러 친구에게 카카오톡으로 명경을 공유해 주시지요.
                 </div>
               </div>
@@ -898,8 +1589,8 @@
         } else {
           sendBtn.disabled = false;
           chatHistory.innerHTML += `
-            <div class="chat-row bot" style="margin-top: -10px;">
-              <div style="margin-left: 60px; font-size: 0.8rem; color: #a5a5a5;">
+            <div class="chat-row bot" style="margin-top: -12px;">
+              <div style="margin-left: 54px; font-size: 0.78rem; color: #9c958e;">
                 (남은 무료 상담: ${MAX_FREE_CHAT - freeChatCount}회)
               </div>
             </div>
@@ -928,7 +1619,7 @@
     
     btn.style.display = 'none';
     timerDiv.style.display = 'block';
-    timerDiv.innerHTML = "카카오톡 공유 상태를 확인하고 있습니다...<br><span style='font-size:0.8rem; color:#888; font-weight:normal;'>(공유 후 이 화면으로 돌아와주세요)</span>";
+    timerDiv.innerHTML = "카카오톡 공유 상태를 확인하고 있습니다...<br><span style='font-size:0.8rem; color:#7b756f; font-weight:normal;'>(공유 후 이 화면으로 돌아와주세요)</span>";
   }
 
   document.addEventListener("visibilitychange", function() {
@@ -945,12 +1636,12 @@
         document.getElementById('authSection').style.display = 'none';
         document.getElementById('chatInput').disabled = false;
         document.getElementById('sendChatBtn').disabled = false;
-        document.getElementById('chatInput').placeholder = "마음의 궁금증은...";
+        document.getElementById('chatInput').placeholder = "마음속 궁금증을 편히 적어보세요...";
         
         const chatHistory = document.getElementById('chatHistory');
         chatHistory.innerHTML += `
           <div class="chat-row bot">
-            <img src="https://cdn-icons-png.flaticon.com/512/3050/3050519.png" class="profile-img" alt="신녀 프로필">
+            <img src="${EMBLEM_SRC}" class="profile-img" alt="명경 신녀 심볼">
             <div class="msg-content">
               <div class="sender-name">신녀</div>
               <div class="msg-text">기운이 다시 채워졌습니다. 어떤 고민이 있으신지 편히 물어보시지요. (추가 1회)</div>

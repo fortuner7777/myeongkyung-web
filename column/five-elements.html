@@ -78,68 +78,63 @@
   ]
 }
   </script>
-
+  <link href="/assets/common.css" rel="stylesheet">
   <style>
-    body { background-color: #fcfbf9; font-family: 'Noto Sans KR', sans-serif; margin: 0; padding: 0; color: #333; line-height: 1.6; }
-    .header { background: #ffffff; padding: 15px 20px; border-bottom: 1px solid #eaeaea; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 10px rgba(0,0,0,0.02); }
-    .header-left { display: flex; align-items: center; }
-    .back-btn { text-decoration: none; color: #333; font-size: 1.2rem; margin-right: 14px; font-weight: bold; }
-    .logo-text { font-family: 'Nanum Myeongjo', serif; font-size: 1.2rem; font-weight: 800; color: #1a1a1a; letter-spacing: 1px; text-decoration: none; }
-    .header-nav { display: flex; gap: 14px; font-size: 0.82rem; font-weight: 500; }
-    .header-nav a { color: #555; text-decoration: none; }
-    .header-nav a:hover { color: #903c31; }
+    .category-label { display: inline-block; font-size: 0.75rem; font-weight: 700; color: var(--mk-accent); background: var(--mk-accent-soft); padding: 4px 10px; border-radius: 4px; margin-bottom: 12px; }
+    .article-title { font-family: var(--mk-font-serif); font-size: 1.55rem; font-weight: 800; color: var(--mk-ink); margin: 0 0 16px 0; line-height: 1.38; word-break: keep-all; }
+    .article-meta { font-size: 0.8rem; color: var(--mk-muted); margin-bottom: 28px; padding-bottom: 16px; border-bottom: 1px solid var(--mk-border-light); }
 
-    .article-container { max-width: 640px; margin: 0 auto; padding: 30px 20px 60px; background: #ffffff; }
-    .category-label { display: inline-block; font-size: 0.75rem; font-weight: 700; color: #903c31; background: #fdf3f2; padding: 4px 10px; border-radius: 4px; margin-bottom: 12px; }
-    .article-title { font-family: 'Nanum Myeongjo', serif; font-size: 1.6rem; font-weight: 800; color: #222; margin: 0 0 18px 0; line-height: 1.38; word-break: keep-all; }
-    .article-meta { font-size: 0.8rem; color: #888; margin-bottom: 30px; padding-bottom: 18px; border-bottom: 1px solid #f0eee9; }
+    .article-content h2 { font-family: var(--mk-font-serif); font-size: 1.22rem; font-weight: 700; color: var(--mk-ink); margin: 36px 0 14px; padding-left: 10px; border-left: 4px solid var(--mk-accent); }
+    .article-content p { font-size: 0.96rem; color: var(--mk-ink-soft); line-height: 1.85; margin-bottom: 20px; text-align: justify; word-break: keep-all; }
+    .article-content strong { color: var(--mk-ink); font-weight: 700; background: var(--mk-accent-soft); padding: 0 4px; }
 
-    .article-content h2 { font-family: 'Nanum Myeongjo', serif; font-size: 1.24rem; font-weight: 700; color: #222; margin: 38px 0 15px; padding-left: 10px; border-left: 4px solid #903c31; }
-    .article-content p { font-size: 0.95rem; color: #444; line-height: 1.85; margin-bottom: 20px; text-align: justify; word-break: keep-all; }
-    .article-content strong { color: #222; font-weight: 700; background: #fdf3f2; padding: 0 4px; }
-
-    .highlight-box { background: #faf9f7; border: 1px solid #e8e5e0; padding: 20px; border-radius: 8px; margin: 28px 0; }
+    .highlight-box { background: var(--mk-surface-muted); border: 1px solid var(--mk-border); padding: 20px; border-radius: var(--mk-radius-sm); margin: 26px 0; }
     .highlight-box ul { margin: 0; padding-left: 20px; }
-    .highlight-box li { font-size: 0.9rem; color: #555; margin-bottom: 10px; line-height: 1.65; word-break: keep-all; }
+    .highlight-box li { font-size: 0.92rem; color: var(--mk-ink-soft); margin-bottom: 10px; line-height: 1.65; word-break: keep-all; }
+    .highlight-box li:last-child { margin-bottom: 0; }
 
-    .case-box { background: #fffaf8; border: 1px solid #f0dcd8; border-left: 4px solid #903c31; padding: 20px; border-radius: 8px; margin: 28px 0; }
-    .case-box-title { font-family: 'Nanum Myeongjo', serif; font-size: 1rem; font-weight: 800; color: #903c31; margin: 0 0 10px 0; }
-    .case-box p { font-size: 0.9rem; color: #444; line-height: 1.75; margin: 0 0 10px 0; }
+    .case-box { background: #fffaf8; border: 1px solid #f0dcd8; border-left: 4px solid var(--mk-accent); padding: 20px; border-radius: var(--mk-radius-sm); margin: 26px 0; }
+    .case-box-title { font-family: var(--mk-font-serif); font-size: 1rem; font-weight: 800; color: var(--mk-accent); margin: 0 0 10px 0; }
+    .case-box p { font-size: 0.92rem; color: var(--mk-ink-soft); line-height: 1.75; margin: 0 0 10px 0; }
     .case-box p:last-child { margin-bottom: 0; }
 
-    .related-box { margin-top: 44px; padding: 20px; background: #fcfbf9; border: 1px solid #e8e5e0; border-radius: 8px; }
-    .related-box h4 { font-family: 'Nanum Myeongjo', serif; font-size: 1.05rem; font-weight: 800; color: #222; margin: 0 0 12px 0; padding-bottom: 8px; border-bottom: 1px solid #eaeaea; }
+    .related-box { margin-top: 40px; padding: 20px; background: var(--mk-surface-muted); border: 1px solid var(--mk-border); border-radius: var(--mk-radius-sm); }
+    .related-box h4 { font-family: var(--mk-font-serif); font-size: 1.05rem; font-weight: 800; color: var(--mk-ink); margin: 0 0 12px 0; padding-bottom: 8px; border-bottom: 1px solid var(--mk-border); }
     .related-box ul { list-style: none; padding: 0; margin: 0; }
-    .related-box li { margin-bottom: 8px; }
-    .related-box a { text-decoration: none; color: #444; font-size: 0.88rem; font-weight: 500; }
-    .related-box a:hover { color: #903c31; text-decoration: underline; }
-    .related-all { display: inline-block; margin-top: 8px; font-size: 0.82rem; font-weight: 700; color: #903c31 !important; }
+    .related-box li { margin-bottom: 4px; }
+    .related-box a { display: inline-flex; align-items: center; min-height: 36px; text-decoration: none; color: var(--mk-ink-soft); font-size: 0.89rem; font-weight: 500; }
+    .related-box a:hover { color: var(--mk-accent); text-decoration: underline; }
+    .related-all { display: inline-flex; align-items: center; min-height: 38px; margin-top: 6px; font-size: 0.84rem; font-weight: 700; color: var(--mk-accent) !important; }
 
-    .cta-banner { background: #3e3a39; padding: 25px 20px; text-align: center; border-radius: 12px; margin-top: 34px; box-shadow: 0 10px 20px rgba(0,0,0,0.08); }
-    .cta-banner h3 { font-family: 'Nanum Myeongjo', serif; color: #ffffff; font-size: 1.2rem; margin: 0 0 10px 0; }
-    .cta-banner p { color: #cccccc; font-size: 0.85rem; margin-bottom: 20px; word-break: keep-all; }
-    .cta-btn { display: inline-block; background: #ffffff; color: #3e3a39; text-decoration: none; font-weight: 700; font-size: 0.95rem; padding: 12px 25px; border-radius: 6px; transition: 0.3s; }
-    .cta-btn:hover { background: #f0f0f0; transform: translateY(-2px); }
-
-    .footer { text-align: center; margin-top: 48px; padding-top: 20px; border-top: 1px solid #eaeaea; font-size: 0.78rem; color: #888; line-height: 1.7; }
-    .footer a { color: #555; text-decoration: none; margin: 0 8px; }
-    .footer a:hover { color: #903c31; text-decoration: underline; }
+    .cta-banner { background: var(--mk-primary); padding: 26px 20px; text-align: center; border-radius: var(--mk-radius-md); margin-top: 34px; box-shadow: var(--mk-shadow-md); }
+    .cta-banner h3 { font-family: var(--mk-font-serif); color: #ffffff; font-size: 1.18rem; margin: 0 0 10px 0; }
+    .cta-banner p { color: #d6cfc7; font-size: 0.86rem; margin: 0 0 18px 0; word-break: keep-all; }
+    .cta-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; background: #ffffff; color: var(--mk-primary); text-decoration: none; font-weight: 700; font-size: 0.94rem; padding: 10px 24px; border-radius: var(--mk-radius-sm); transition: 0.2s; }
+    .cta-btn:hover { background: var(--mk-surface-muted); transform: translateY(-2px); }
   </style>
 </head>
 <body>
 
-  <header class="header">
-    <div class="header-left">
-      <a href="/column/" class="back-btn" aria-label="칼럼 목록으로">←</a>
-      <a href="/" class="logo-text">명경 (明鏡)</a>
+  <header class="mk-header">
+    <div class="mk-header-inner">
+      <div class="mk-header-left">
+        <a href="/column/" class="mk-back-btn" aria-label="칼럼 목록으로">
+          <svg class="mk-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+        </a>
+        <a href="/" class="mk-brand">
+          <img src="/assets/myeongkyung-emblem.svg" alt="명경 심볼" class="mk-brand-mark">
+          <span>명경 <span class="hanja">(明鏡)</span></span>
+        </a>
+      </div>
+      <nav class="mk-nav" aria-label="주요 메뉴">
+        <a href="/">사주풀이</a>
+        <a href="/#chatSection">해답소</a>
+        <a href="/column/" class="is-active">칼럼</a>
+      </nav>
     </div>
-    <nav class="header-nav">
-      <a href="/column/">칼럼 목록</a>
-      <a href="/">무료 사주</a>
-    </nav>
   </header>
 
-  <main class="article-container">
+  <main class="mk-page">
     <span class="category-label">오행과 개운법</span>
     <h1 class="article-title">내 사주에 부족한 오행(목화토금수) 채우는 실전 개운법</h1>
     <div class="article-meta">작성자: 명경 편집부 | 업데이트: 2026.12.17 | 읽는 시간: 약 4분</div>
@@ -148,6 +143,68 @@
       <p>사주명리학의 핵심은 <strong>'중화(中和)'</strong>, 즉 균형에 있습니다. 목(木), 화(火), 토(土), 금(金), 수(水) 다섯 가지 기운이 내 사주 원국에 골고루 퍼져 있다면 평탄한 삶을 살지만, 특정 기운이 너무 없거나 반대로 과도하게 몰려 있다면 삶의 특정 영역에서 답답함이나 정체를 겪게 됩니다.</p>
       
       <p>하지만 다행인 점은, 우리에게 부족한 기운은 일상생활의 환경, 색상, 식습관, 심지어 착용하는 액세서리를 통해 인위적으로 보충할 수 있다는 것입니다. 이를 운을 열어준다는 뜻의 <strong>'개운(開運)'</strong>이라고 부릅니다. 각 오행별 결핍 증상과 이를 채우는 비법을 알아봅니다.</p>
+
+      <figure class="mk-diagram-card">
+        <div class="mk-diagram-title">오행(五行) 상생·상극 순환도</div>
+        <svg viewBox="0 0 460 360" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="목, 화, 토, 금, 수 오행의 상생(바깥 순환)과 상극(안쪽 별 모양) 관계도">
+          <defs>
+            <marker id="arrowGen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#4a7c59"/>
+            </marker>
+            <marker id="arrowCtrl" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#b36a5e"/>
+            </marker>
+          </defs>
+
+          <!-- Outer 상생 (Generating) clockwise pentagon edges -->
+          <!-- 목(230,62) -> 화(356,148) -> 토(308,288) -> 금(152,288) -> 수(104,148) -> 목(230,62) -->
+          <path d="M 264 78 Q 318 96 340 122" fill="none" stroke="#4a7c59" stroke-width="2" marker-end="url(#arrowGen)"/>
+          <path d="M 358 186 Q 354 236 332 264" fill="none" stroke="#4a7c59" stroke-width="2" marker-end="url(#arrowGen)"/>
+          <path d="M 272 296 Q 230 310 188 296" fill="none" stroke="#4a7c59" stroke-width="2" marker-end="url(#arrowGen)"/>
+          <path d="M 128 264 Q 106 236 102 186" fill="none" stroke="#4a7c59" stroke-width="2" marker-end="url(#arrowGen)"/>
+          <path d="M 120 122 Q 142 96 196 78" fill="none" stroke="#4a7c59" stroke-width="2" marker-end="url(#arrowGen)"/>
+
+          <!-- Inner 상극 (Controlling) dashed star edges -->
+          <!-- 목 -> 토, 토 -> 수, 수 -> 화, 화 -> 금, 금 -> 목 -->
+          <line x1="242" y1="98" x2="294" y2="250" stroke="#b36a5e" stroke-width="1.3" stroke-dasharray="4 4" marker-end="url(#arrowCtrl)"/>
+          <line x1="274" y1="268" x2="138" y2="174" stroke="#b36a5e" stroke-width="1.3" stroke-dasharray="4 4" marker-end="url(#arrowCtrl)"/>
+          <line x1="142" y1="148" x2="314" y2="148" stroke="#b36a5e" stroke-width="1.3" stroke-dasharray="4 4" marker-end="url(#arrowCtrl)"/>
+          <line x1="322" y1="174" x2="186" y2="268" stroke="#b36a5e" stroke-width="1.3" stroke-dasharray="4 4" marker-end="url(#arrowCtrl)"/>
+          <line x1="166" y1="250" x2="218" y2="98" stroke="#b36a5e" stroke-width="1.3" stroke-dasharray="4 4" marker-end="url(#arrowCtrl)"/>
+
+          <!-- Node 1: 목 (Top) -->
+          <circle cx="230" cy="62" r="34" fill="#edf5ef" stroke="#4a7c59" stroke-width="2"/>
+          <text x="230" y="59" text-anchor="middle" font-size="16" font-weight="800" fill="#2d543a">목 (木)</text>
+          <text x="230" y="77" text-anchor="middle" font-size="10.5" fill="#4a7c59">생기·시작</text>
+
+          <!-- Node 2: 화 (Right-Top) -->
+          <circle cx="356" cy="148" r="34" fill="#fbf0ee" stroke="#b3493a" stroke-width="2"/>
+          <text x="356" y="145" text-anchor="middle" font-size="16" font-weight="800" fill="#8c3b30">화 (火)</text>
+          <text x="356" y="163" text-anchor="middle" font-size="10.5" fill="#b3493a">열정·확장</text>
+
+          <!-- Node 3: 토 (Right-Bottom) -->
+          <circle cx="308" cy="288" r="34" fill="#faf4e6" stroke="#b88e3d" stroke-width="2"/>
+          <text x="308" y="285" text-anchor="middle" font-size="16" font-weight="800" fill="#7d5d21">토 (土)</text>
+          <text x="308" y="303" text-anchor="middle" font-size="10.5" fill="#9c772e">안정·중재</text>
+
+          <!-- Node 4: 금 (Left-Bottom) -->
+          <circle cx="152" cy="288" r="34" fill="#f3f3f4" stroke="#6f7378" stroke-width="2"/>
+          <text x="152" y="285" text-anchor="middle" font-size="16" font-weight="800" fill="#3a3d42">금 (金)</text>
+          <text x="152" y="303" text-anchor="middle" font-size="10.5" fill="#63676c">결단·결실</text>
+
+          <!-- Node 5: 수 (Left-Top) -->
+          <circle cx="104" cy="148" r="34" fill="#edf3f8" stroke="#3e6b89" stroke-width="2"/>
+          <text x="104" y="145" text-anchor="middle" font-size="16" font-weight="800" fill="#284c66">수 (水)</text>
+          <text x="104" y="163" text-anchor="middle" font-size="10.5" fill="#3e6b89">지혜·유연</text>
+
+          <!-- Legend -->
+          <line x1="120" y1="344" x2="148" y2="344" stroke="#4a7c59" stroke-width="2"/>
+          <text x="154" y="348" font-size="11" fill="#4a4643">상생(相生): 돕고 키우는 흐름</text>
+          <line x1="278" y1="344" x2="306" y2="344" stroke="#b36a5e" stroke-width="1.5" stroke-dasharray="4 3"/>
+          <text x="312" y="348" font-size="11" fill="#4a4643">상극(相剋): 제어·균형</text>
+        </svg>
+        <figcaption class="mk-diagram-caption">바깥 실선은 서로 기운을 북돋는 <strong>상생(목→화→토→금→수)</strong>, 안쪽 점선은 과도한 기운을 절제하는 <strong>상극</strong>의 균형 원리를 보여줍니다.</figcaption>
+      </figure>
 
       <h2>1. 생기와 시작의 힘, 목(木) 기운이 부족할 때</h2>
       <p>나무를 상징하는 목(木) 기운은 무언가를 새로 시작하고 뻗어나가는 '의욕'과 '생기'를 의미합니다. 사주에 목이 부족하면 시작을 어려워하고 금방 무기력해지며, 끈기가 부족해 용두사미로 끝나는 경우가 많습니다.</p>
@@ -219,14 +276,14 @@
       <a href="/" class="cta-btn">내 용신과 행운템 확인하기 ➔</a>
     </div>
 
-    <footer class="footer">
-      <div style="margin-bottom: 8px;">
-        <a href="/">홈</a> |
-        <a href="/column/">명리학 칼럼</a> |
-        <a href="/privacy.html">개인정보처리방침</a> |
+        <footer class="mk-footer">
+      <div class="mk-footer-links">
+        <a href="/">홈</a>
+        <a href="/column/">명리학 칼럼</a>
+        <a href="/privacy.html">개인정보처리방침</a>
         <a href="/terms.html">이용약관</a>
       </div>
-      © 2026 명경 (MyeongKyung). All rights reserved.<br>본 칼럼의 내용은 정통 명리학에 기반한 저작물로 무단 도용을 금합니다.
+      <p class="mk-copy">© 2026 명경 (MyeongKyung). All rights reserved.</p>
     </footer>
   </main>
 

@@ -17,6 +17,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@400;700;800&family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet">
+  <link href="/assets/common.css" rel="stylesheet">
 
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7606691396855998" crossorigin="anonymous"></script>
 
@@ -58,61 +59,56 @@
   </script>
 
   <style>
-    body { background-color: #fcfbf9; font-family: 'Noto Sans KR', sans-serif; margin: 0; padding: 0; color: #333; line-height: 1.65; }
-    .header { background: #ffffff; padding: 15px 20px; border-bottom: 1px solid #eaeaea; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 10px rgba(0,0,0,0.02); }
-    .header-left { display: flex; align-items: center; gap: 12px; }
-    .back-btn { text-decoration: none; color: #333; font-size: 1.15rem; font-weight: 700; }
-    .logo-text { font-family: 'Nanum Myeongjo', serif; font-size: 1.2rem; font-weight: 800; color: #1a1a1a; letter-spacing: 1px; text-decoration: none; }
-    .header-nav { display: flex; gap: 14px; font-size: 0.82rem; font-weight: 500; }
-    .header-nav a { color: #555; text-decoration: none; }
-    .header-nav a:hover { color: #903c31; }
+    .hero { text-align: center; padding-bottom: 24px; margin-bottom: 24px; border-bottom: 1px solid var(--mk-border-light); }
+    .hero-sub { font-size: 0.76rem; color: var(--mk-accent); font-weight: 700; letter-spacing: 1.8px; margin-bottom: 8px; }
+    .hero h1 { font-family: var(--mk-font-serif); font-size: 1.55rem; font-weight: 800; color: var(--mk-ink); margin: 0 0 10px 0; word-break: keep-all; }
+    .hero p { font-size: 0.9rem; color: var(--mk-ink-soft); margin: 0 auto; max-width: 540px; word-break: keep-all; }
 
-    .container { max-width: 720px; margin: 0 auto; padding: 36px 20px 60px; background: #ffffff; min-height: 100vh; box-sizing: border-box; }
-    .hero { text-align: center; padding-bottom: 26px; margin-bottom: 28px; border-bottom: 1px solid #f0eee9; }
-    .hero-sub { font-size: 0.78rem; color: #903c31; font-weight: 700; letter-spacing: 1.5px; margin-bottom: 8px; }
-    .hero h1 { font-family: 'Nanum Myeongjo', serif; font-size: 1.65rem; font-weight: 800; color: #1a1a1a; margin: 0 0 12px 0; word-break: keep-all; }
-    .hero p { font-size: 0.92rem; color: #555; margin: 0 auto; max-width: 560px; word-break: keep-all; }
+    .editorial-note { background: var(--mk-surface-muted); border: 1px solid var(--mk-border); border-radius: var(--mk-radius-md); padding: 16px 18px; margin-bottom: 22px; font-size: 0.85rem; color: var(--mk-ink-soft); line-height: 1.7; word-break: keep-all; }
+    .editorial-note strong { color: var(--mk-ink); }
 
-    .editorial-note { background: #faf9f7; border: 1px solid #e8e5e0; border-radius: 10px; padding: 18px 20px; margin-bottom: 26px; font-size: 0.86rem; color: #555; line-height: 1.7; word-break: keep-all; }
-    .editorial-note strong { color: #222; }
+    .filter-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 22px; }
+    .filter-btn { background: var(--mk-surface-muted); color: var(--mk-ink-soft); border: 1px solid var(--mk-border); border-radius: 999px; min-height: 40px; padding: 8px 15px; font-size: 0.82rem; font-weight: 600; cursor: pointer; transition: 0.2s; font-family: var(--mk-font-sans); }
+    .filter-btn:hover { border-color: var(--mk-accent); color: var(--mk-accent); }
+    .filter-btn.active { background: var(--mk-primary); color: #ffffff; border-color: var(--mk-primary); }
 
-    .filter-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; }
-    .filter-btn { background: #f4f2ec; color: #555; border: 1px solid #e5e2dc; border-radius: 20px; padding: 6px 14px; font-size: 0.82rem; font-weight: 600; cursor: pointer; transition: 0.2s; font-family: 'Noto Sans KR', sans-serif; }
-    .filter-btn:hover { border-color: #903c31; color: #903c31; }
-    .filter-btn.active { background: #3e3a39; color: #ffffff; border-color: #3e3a39; }
+    .column-grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
+    .column-card { display: block; text-decoration: none; background: var(--mk-surface); border: 1px solid var(--mk-border); border-radius: var(--mk-radius-md); padding: 18px 20px; transition: 0.2s; }
+    .column-card:hover { border-color: var(--mk-accent); box-shadow: var(--mk-shadow-sm); transform: translateY(-2px); }
+    .card-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .cat-badge { display: inline-block; font-size: 0.72rem; font-weight: 700; color: var(--mk-accent); background: var(--mk-accent-soft); padding: 3px 9px; border-radius: 4px; }
+    .read-time { font-size: 0.75rem; color: var(--mk-muted); }
+    .card-title { font-family: var(--mk-font-serif); font-size: 1.08rem; font-weight: 800; color: var(--mk-ink); margin: 0 0 7px 0; line-height: 1.4; word-break: keep-all; }
+    .card-desc { font-size: 0.85rem; color: var(--mk-muted); margin: 0; line-height: 1.6; word-break: keep-all; }
 
-    .column-grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
-    .column-card { display: block; text-decoration: none; background: #ffffff; border: 1px solid #eae7e1; border-radius: 10px; padding: 20px; transition: 0.2s; }
-    .column-card:hover { border-color: #903c31; box-shadow: 0 6px 18px rgba(0,0,0,0.04); transform: translateY(-2px); }
-    .card-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
-    .cat-badge { display: inline-block; font-size: 0.72rem; font-weight: 700; color: #903c31; background: #fdf3f2; padding: 3px 9px; border-radius: 4px; }
-    .read-time { font-size: 0.75rem; color: #999; }
-    .card-title { font-family: 'Nanum Myeongjo', serif; font-size: 1.12rem; font-weight: 800; color: #1a1a1a; margin: 0 0 8px 0; line-height: 1.4; word-break: keep-all; }
-    .card-desc { font-size: 0.86rem; color: #666; margin: 0; line-height: 1.6; word-break: keep-all; }
-
-    .cta-banner { background: #3e3a39; padding: 26px 20px; text-align: center; border-radius: 12px; margin-top: 44px; }
-    .cta-banner h2 { font-family: 'Nanum Myeongjo', serif; color: #ffffff; font-size: 1.2rem; margin: 0 0 10px 0; }
-    .cta-banner p { color: #d0d0d0; font-size: 0.86rem; margin: 0 0 18px 0; word-break: keep-all; }
-    .cta-btn { display: inline-block; background: #ffffff; color: #3e3a39; text-decoration: none; font-weight: 700; font-size: 0.92rem; padding: 12px 24px; border-radius: 6px; }
-
-    .footer { text-align: center; margin-top: 48px; padding-top: 22px; border-top: 1px solid #eaeaea; font-size: 0.78rem; color: #888; line-height: 1.7; }
-    .footer a { color: #555; text-decoration: none; margin: 0 8px; }
-    .footer a:hover { color: #903c31; text-decoration: underline; }
+    .cta-banner { background: var(--mk-primary); padding: 26px 20px; text-align: center; border-radius: var(--mk-radius-md); margin-top: 40px; }
+    .cta-banner h2 { font-family: var(--mk-font-serif); color: #ffffff; font-size: 1.18rem; margin: 0 0 10px 0; }
+    .cta-banner p { color: #d6cfc7; font-size: 0.86rem; margin: 0 0 18px 0; word-break: keep-all; }
+    .cta-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; background: #ffffff; color: var(--mk-primary); text-decoration: none; font-weight: 700; font-size: 0.92rem; padding: 10px 24px; border-radius: var(--mk-radius-sm); }
+    .cta-btn:hover { background: var(--mk-surface-muted); }
   </style>
 </head>
 <body>
-  <header class="header">
-    <div class="header-left">
-      <a href="/" class="back-btn" aria-label="홈으로">←</a>
-      <a href="/" class="logo-text">명경 (明鏡)</a>
+  <header class="mk-header">
+    <div class="mk-header-inner">
+      <div class="mk-header-left">
+        <a href="/" class="mk-back-btn" aria-label="홈으로">
+          <svg class="mk-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+        </a>
+        <a href="/" class="mk-brand">
+          <img src="/assets/myeongkyung-emblem.svg" alt="명경 심볼" class="mk-brand-mark">
+          <span>명경 <span class="hanja">(明鏡)</span></span>
+        </a>
+      </div>
+      <nav class="mk-nav" aria-label="주요 메뉴">
+        <a href="/">사주풀이</a>
+        <a href="/#chatSection">해답소</a>
+        <a href="/column/" class="is-active">칼럼</a>
+      </nav>
     </div>
-    <nav class="header-nav">
-      <a href="/">무료 사주풀이</a>
-      <a href="/column/" style="color:#903c31; font-weight:700;">명리학 칼럼</a>
-    </nav>
   </header>
 
-  <main class="container">
+  <main class="mk-page">
     <section class="hero">
       <div class="hero-sub">MYEONGKYUNG ARCHIVE</div>
       <h1>명경 정통 명리학 칼럼 아카이브</h1>
@@ -229,15 +225,15 @@
       <a href="/" class="cta-btn">내 사주 무료로 확인하기 ➔</a>
     </div>
 
-    <footer class="footer">
-      <div style="margin-bottom: 10px;">
-        <a href="/">홈</a> |
-        <a href="/column/">명리학 칼럼</a> |
-        <a href="/privacy.html">개인정보처리방침</a> |
+    <footer class="mk-footer">
+      <div class="mk-footer-links">
+        <a href="/">홈</a>
+        <a href="/column/">명리학 칼럼</a>
+        <a href="/privacy.html">개인정보처리방침</a>
         <a href="/terms.html">이용약관</a>
       </div>
-      <div>문의: <a href="mailto:wook222@nate.com">wook222@nate.com</a></div>
-      <div style="margin-top: 6px; color: #aaa;">© 2026 명경 (MyeongKyung). All rights reserved.</div>
+      <p>문의: <a href="mailto:wook222@nate.com" style="color: var(--mk-ink-soft); text-decoration: underline;">wook222@nate.com</a></p>
+      <p class="mk-copy">© 2026 명경 (MyeongKyung). All rights reserved.</p>
     </footer>
   </main>
 

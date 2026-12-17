@@ -11,62 +11,196 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@400;700;800&family=Noto+Sans+KR:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <link href="/assets/common.css" rel="stylesheet">
   
   <style>
-    body { background-color: #fcfbf9; font-family: 'Noto Sans KR', sans-serif; margin: 0; padding: 0; display: flex; justify-content: center; min-height: 100vh; }
-    .link-container { max-width: 480px; width: 100%; padding: 50px 20px 30px; text-align: center; box-sizing: border-box; }
-    .profile-img { width: 95px; height: 95px; border-radius: 50%; object-fit: cover; box-shadow: 0 4px 15px rgba(0,0,0,0.08); margin-bottom: 18px; background-color: #2c2c2c; border: 3px solid #f0eee9; }
-    .title { font-family: 'Nanum Myeongjo', serif; font-size: 1.45rem; font-weight: 800; color: #1a1a1a; margin: 0 0 8px 0; letter-spacing: 2px; }
-    .desc { font-size: 0.95rem; color: #666; margin-bottom: 30px; font-weight: 400; }
-    
-    /* 💡 상품 목록용 2단 그리드 */
-    .grid-2col { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 12px; }
-    
-    /* 상단 1단 세로 배치용 (사주, 라방) */
-    .stack-1col { display: flex; flex-direction: column; gap: 12px; margin-bottom: 25px; }
+    body {
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+    }
+    .link-container {
+      max-width: 480px;
+      width: 100%;
+      padding: 44px 20px 36px;
+      text-align: center;
+    }
+    .profile-img {
+      width: 92px;
+      height: 92px;
+      border-radius: 50%;
+      object-fit: cover;
+      box-shadow: 0 6px 20px rgba(31, 29, 28, 0.12);
+      margin-bottom: 16px;
+      background-color: #1e1b1a;
+      border: 3px solid var(--mk-border);
+    }
+    .title {
+      font-family: var(--mk-font-serif);
+      font-size: 1.48rem;
+      font-weight: 800;
+      color: var(--mk-ink);
+      margin: 0 0 6px;
+      letter-spacing: 1.5px;
+    }
+    .desc {
+      font-size: 0.9rem;
+      color: var(--mk-muted);
+      margin: 0 0 28px;
+      font-weight: 400;
+    }
+
+    /* 상단 1단 세로 배치 (사주, 라방) */
+    .stack-1col {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    /* 상품 목록용 2단 그리드 */
+    .grid-2col {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .section-divider {
+      font-family: var(--mk-font-serif);
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--mk-muted);
+      letter-spacing: 1px;
+      margin: 0 0 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .section-divider::before,
+    .section-divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--mk-border);
+    }
 
     /* 버튼 기본 스타일 */
-    .link-btn { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 60px; padding: 12px 10px; border-radius: 12px; text-decoration: none; font-size: 0.95rem; font-weight: 600; transition: all 0.3s ease; position: relative; box-sizing: border-box; letter-spacing: -0.5px; word-break: keep-all; line-height: 1.35; }
+    .link-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      min-height: 58px;
+      padding: 13px 14px;
+      border-radius: var(--mk-radius-md);
+      text-decoration: none;
+      font-size: 0.94rem;
+      font-weight: 600;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+      position: relative;
+      letter-spacing: -0.3px;
+      word-break: keep-all;
+      line-height: 1.35;
+    }
     
-    /* 1번 버튼 (사주 보기) */
-    .btn-main { background-color: #3e3a39; color: #ffffff; box-shadow: 0 4px 15px rgba(62,58,57,0.2); }
-    .btn-main:hover { background-color: #222; transform: translateY(-2px); }
+    .btn-main {
+      background-color: var(--mk-primary);
+      color: #ffffff;
+      box-shadow: 0 6px 16px rgba(54, 49, 47, 0.16);
+    }
+    .btn-main:hover {
+      background-color: var(--mk-primary-hover);
+      transform: translateY(-2px);
+    }
     
-    /* 2번 버튼 (비밀 라방) */
-    .btn-live { background-color: #903c31; color: #ffffff; box-shadow: 0 4px 15px rgba(144,60,49,0.2); font-size: 1rem; }
-    .btn-live:hover { background-color: #7a3127; transform: translateY(-2px); }
+    .btn-live {
+      background-color: var(--mk-accent);
+      color: #ffffff;
+      box-shadow: 0 6px 16px rgba(140, 59, 48, 0.18);
+    }
+    .btn-live:hover {
+      background-color: var(--mk-accent-hover);
+      transform: translateY(-2px);
+    }
     
-    /* 상품 버튼 */
-    .btn-shop { background-color: #ffffff; color: #903c31; border: 2px solid #903c31; font-size: 0.92rem; }
-    .btn-shop:hover { background-color: #fffdfd; transform: translateY(-2px); box-shadow: 0 4px 15px rgba(144,60,49,0.15); }
+    .btn-shop {
+      background-color: var(--mk-surface);
+      color: var(--mk-ink);
+      border: 1.5px solid var(--mk-border);
+      font-size: 0.9rem;
+      min-height: 62px;
+      padding: 14px 12px;
+      box-shadow: var(--mk-shadow-sm);
+    }
+    .btn-shop:hover {
+      border-color: var(--mk-accent);
+      color: var(--mk-accent);
+      background-color: var(--mk-accent-soft);
+      transform: translateY(-2px);
+    }
     
-    /* 하단 칼럼 버튼 */
-    .btn-sub { background-color: #f4f2ec; color: #555; border: none; width: 100%; margin-top: 15px; }
-    .btn-sub:hover { background-color: #ebe7de; transform: translateY(-2px); }
+    .btn-sub {
+      background-color: var(--mk-surface-muted);
+      color: var(--mk-ink-soft);
+      border: 1px solid var(--mk-border);
+      margin-top: 10px;
+    }
+    .btn-sub:hover {
+      background-color: #eee9df;
+      color: var(--mk-ink);
+      transform: translateY(-2px);
+    }
 
-    /* 배지 스타일 */
-    .badge { position: absolute; top: -10px; right: 5px; background: #e53935; color: white; font-size: 0.7rem; padding: 3px 8px; border-radius: 15px; font-weight: bold; box-shadow: 0 2px 6px rgba(229,57,53,0.3); animation: float-badge 2s ease-in-out infinite; z-index: 10; }
-    @keyframes float-badge { 0% { transform: translateY(0); } 50% { transform: translateY(-4px); } 100% { transform: translateY(0); } }
+    /* 절제된 배지 스타일 */
+    .badge {
+      position: absolute;
+      top: -9px;
+      right: 8px;
+      background: var(--mk-accent);
+      color: #ffffff;
+      font-size: 0.68rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 700;
+      box-shadow: 0 2px 6px rgba(140, 59, 48, 0.24);
+      z-index: 10;
+    }
     
-    .footer-text { margin-top: 40px; font-size: 0.75rem; color: #aaa; }
-    .mystic-loading { grid-column: span 2; text-align: center; font-size: 0.9rem; color: #888; margin: 25px 0; }
+    .footer-text {
+      margin-top: 36px;
+      font-size: 0.76rem;
+      color: #a39d96;
+    }
+    .mystic-loading {
+      grid-column: span 2;
+      text-align: center;
+      font-size: 0.88rem;
+      color: var(--mk-muted);
+      margin: 22px 0;
+    }
   </style>
 </head>
 <body>
   <div class="link-container">
-    <img src="https://cdn-icons-png.flaticon.com/512/3050/3050519.png" alt="명경 신녀" class="profile-img">
+    <img src="/assets/myeongkyung-emblem.svg" alt="명경 브랜드 심볼" class="profile-img">
     <h1 class="title">명경 (明鏡)</h1>
     <p class="desc">답답한 현실, 내 운명의 흐름을 비추다.</p>
     
     <!-- 1. 상단 메뉴 1단 세로 배치 (사주 / 라방) -->
     <div class="stack-1col">
       <a href="https://myeongkyung-web.vercel.app" class="link-btn btn-main">
-        🔍 1분 만에 내 무료 사주·운세 보기
+        <svg class="mk-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18"/></svg>
+        1분 만에 내 무료 사주·운세 보기
       </a>
       <a href="https://open.kakao.com/o/gflcq1Ni" target="_blank" rel="noopener noreferrer" class="link-btn btn-live">
-        🤫 VIP 전용 비밀 라방 가기
+        <svg class="mk-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+        VIP 전용 비밀 라방 가기
       </a>
     </div>
+
+    <div class="section-divider">맞춤 오행 개운템</div>
     
     <!-- 2. 구글 시트에서 실시간으로 불러와서 꽂아넣을 상품 영역 (2단 배열) -->
     <div id="dynamic-links-container" class="grid-2col">
@@ -75,16 +209,14 @@
     
     <!-- 3. 고정 메뉴: 칼럼 읽기 (항상 맨 아래) -->
     <a href="https://myeongkyung-web.vercel.app/column/" class="link-btn btn-sub">
-      📖 명경 사주 명리학 칼럼 읽기
+      <svg class="mk-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+      명경 사주 명리학 칼럼 읽기
     </a>
     
-    <div class="footer-text">© 2026 MyeongKyung. All rights reserved.</div>
+    <div class="footer-text">© 2026 명경 (MyeongKyung). All rights reserved.</div>
   </div>
 
   <script>
-    // ====================================================================
-    // 💡 구글 시트(tsv) 웹게시 주소
-    // ====================================================================
     const TSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTjRneKRP-Rf6mS1EwH5JuSUQmPbsG4zRjfjXRE5jZwa0pkheR-PPZTchsoe0f_OtwLdqE4uRfb8Pyr/pub?gid=1832669616&single=true&output=tsv";
 
     function escapeHtml(str) {
@@ -106,11 +238,10 @@
         const rows = data.split(/\r?\n/);
         let linksHtml = '';
         
-        // 1번 줄은 헤더(제목)이므로, 2번 줄(i=1)부터 읽어옵니다.
         for (let i = 1; i < rows.length; i++) {
           if (!rows[i].trim()) continue; 
           
-          const cols = rows[i].split('\t'); // 탭 단위로 분리
+          const cols = rows[i].split('\t');
           const url = cols.length >= 3 ? safeUrl(cols[2]) : '';
           if (url) {
             const badge = escapeHtml(cols[0].trim());
@@ -125,9 +256,9 @@
           }
         }
         
-        container.innerHTML = linksHtml !== '' ? linksHtml : '<div style="grid-column: span 2; font-size:0.85rem; color:#888; margin-bottom:15px;">준비된 상품이 없습니다.</div>';
+        container.innerHTML = linksHtml !== '' ? linksHtml : '<div style="grid-column: span 2; font-size:0.85rem; color:#7b756f; margin-bottom:15px;">준비된 상품이 없습니다.</div>';
       } catch (error) {
-        container.innerHTML = '<div style="grid-column: span 2; font-size:0.85rem; color:#e53935; margin-bottom:15px;">상품 정보를 불러오지 못했습니다.</div>';
+        container.innerHTML = '<div style="grid-column: span 2; font-size:0.85rem; color:#8c3b30; margin-bottom:15px;">상품 정보를 불러오지 못했습니다.</div>';
       }
     }
 

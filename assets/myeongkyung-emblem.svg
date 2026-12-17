@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120" role="img" aria-label="명경 브랜드 심볼">
+  <defs>
+    <radialGradient id="mkBg" cx="35%" cy="30%" r="75%">
+      <stop offset="0%" stop-color="#3c3734"/>
+      <stop offset="100%" stop-color="#1e1b1a"/>
+    </radialGradient>
+    <linearGradient id="mkGold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#e5cfa3"/>
+      <stop offset="50%" stop-color="#c5a46d"/>
+      <stop offset="100%" stop-color="#9e7f4e"/>
+    </linearGradient>
+    <linearGradient id="mkSheen" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.22"/>
+      <stop offset="60%" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Base medallion -->
+  <circle cx="60" cy="60" r="58" fill="url(#mkBg)"/>
+  <circle cx="60" cy="60" r="54" fill="none" stroke="url(#mkGold)" stroke-width="1.5" stroke-opacity="0.85"/>
+  <circle cx="60" cy="60" r="47" fill="none" stroke="url(#mkGold)" stroke-width="0.75" stroke-dasharray="2.5 3.5" stroke-opacity="0.55"/>
+
+  <!-- Subtle mirror sheen -->
+  <path d="M22 44 A42 42 0 0 1 82 22 A52 52 0 0 0 22 44 Z" fill="url(#mkSheen)"/>
+
+  <!-- Inner mirror rim & celestial crescent -->
+  <circle cx="60" cy="60" r="33" fill="none" stroke="url(#mkGold)" stroke-width="1.2" stroke-opacity="0.7"/>
+  <path d="M60 17 L61.6 22.4 L67 24 L61.6 25.6 L60 31 L58.4 25.6 L53 24 L58.4 22.4 Z" fill="url(#mkGold)" opacity="0.9"/>
+
+  <!-- Minimalist traditional seal typography -->
+  <text x="60" y="69" text-anchor="middle" font-family="'Nanum Myeongjo', Georgia, serif" font-size="30" font-weight="800" fill="url(#mkGold)" letter-spacing="1">鏡</text>
+
+  <!-- Bottom subtle cinnabar accent dot -->
+  <circle cx="60" cy="96" r="2.8" fill="#a8473a"/>
+</svg>
