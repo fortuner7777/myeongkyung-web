@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>명경 (明鏡) - 내 운명을 비추는 거울</title>
   <meta name="description" content="명경 프라이빗 사주 해답소 및 개운템 추천" />
+  <meta name="robots" content="noindex, follow" />
+  <link rel="canonical" href="https://myeongkyung-web.vercel.app/link.html" />
   
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -61,7 +63,7 @@
       <a href="https://myeongkyung-web.vercel.app" class="link-btn btn-main">
         🔍 1분 만에 내 무료 사주·운세 보기
       </a>
-      <a href="https://open.kakao.com/o/gflcq1Ni" class="link-btn btn-live">
+      <a href="https://open.kakao.com/o/gflcq1Ni" target="_blank" rel="noopener noreferrer" class="link-btn btn-live">
         🤫 VIP 전용 비밀 라방 가기
       </a>
     </div>
@@ -72,7 +74,7 @@
     </div>
     
     <!-- 3. 고정 메뉴: 칼럼 읽기 (항상 맨 아래) -->
-    <a href="https://myeongkyung-web.vercel.app/column/saju-basics.html" class="link-btn btn-sub">
+    <a href="https://myeongkyung-web.vercel.app/column/" class="link-btn btn-sub">
       📖 명경 사주 명리학 칼럼 읽기
     </a>
     
@@ -85,13 +87,23 @@
     // ====================================================================
     const TSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTjRneKRP-Rf6mS1EwH5JuSUQmPbsG4zRjfjXRE5jZwa0pkheR-PPZTchsoe0f_OtwLdqE4uRfb8Pyr/pub?gid=1832669616&single=true&output=tsv";
 
+    function escapeHtml(str) {
+      return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;');
+    }
+
+    function safeUrl(url) {
+      const trimmed = String(url || '').trim();
+      return /^https?:\/\//i.test(trimmed) ? trimmed : '';
+    }
+
     async function loadDynamicLinks() {
       const container = document.getElementById('dynamic-links-container');
       try {
         const response = await fetch(TSV_URL);
+        if (!response.ok) throw new Error('HTTP ' + response.status);
         const data = await response.text();
         
-        const rows = data.split('\n');
+        const rows = data.split(/\r?\n/);
         let linksHtml = '';
         
         // 1번 줄은 헤더(제목)이므로, 2번 줄(i=1)부터 읽어옵니다.
@@ -99,13 +111,13 @@
           if (!rows[i].trim()) continue; 
           
           const cols = rows[i].split('\t'); // 탭 단위로 분리
-          if (cols.length >= 3 && cols[2].trim() !== '') {
-            const badge = cols[0].trim();
-            const title = cols[1].trim();
-            const url = cols[2].trim();
+          const url = cols.length >= 3 ? safeUrl(cols[2]) : '';
+          if (url) {
+            const badge = escapeHtml(cols[0].trim());
+            const title = escapeHtml(cols[1].trim());
             
             linksHtml += `
-              <a href="${url}" class="link-btn btn-shop">
+              <a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer" class="link-btn btn-shop">
                 ${badge ? `<span class="badge">${badge}</span>` : ''}
                 ${title}
               </a>
