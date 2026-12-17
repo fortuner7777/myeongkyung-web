@@ -1,35 +1,35 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120" role="img" aria-label="명경 브랜드 심볼">
   <defs>
-    <radialGradient id="mkBg" cx="35%" cy="30%" r="75%">
+    <radialGradient id="mkBg" cx="35%" cy="28%" r="78%">
       <stop offset="0%" stop-color="#3c3734"/>
-      <stop offset="100%" stop-color="#1e1b1a"/>
+      <stop offset="100%" stop-color="#1b1817"/>
     </radialGradient>
-    <linearGradient id="mkGold" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#e5cfa3"/>
-      <stop offset="50%" stop-color="#c5a46d"/>
-      <stop offset="100%" stop-color="#9e7f4e"/>
+    <linearGradient id="mkGold" x1="15%" y1="10%" x2="85%" y2="90%">
+      <stop offset="0%" stop-color="#f2dfb8"/>
+      <stop offset="50%" stop-color="#cca96e"/>
+      <stop offset="100%" stop-color="#9c7a44"/>
     </linearGradient>
-    <linearGradient id="mkSheen" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.22"/>
-      <stop offset="60%" stop-color="#ffffff" stop-opacity="0"/>
-    </linearGradient>
+    <radialGradient id="mkMirror" cx="38%" cy="34%" r="65%">
+      <stop offset="0%" stop-color="#fff8ea" stop-opacity="0.28"/>
+      <stop offset="55%" stop-color="#cca96e" stop-opacity="0.1"/>
+      <stop offset="100%" stop-color="#1b1817" stop-opacity="0"/>
+    </radialGradient>
   </defs>
 
-  <!-- Base medallion -->
+  <!-- Deep ink medallion -->
   <circle cx="60" cy="60" r="58" fill="url(#mkBg)"/>
-  <circle cx="60" cy="60" r="54" fill="none" stroke="url(#mkGold)" stroke-width="1.5" stroke-opacity="0.85"/>
-  <circle cx="60" cy="60" r="47" fill="none" stroke="url(#mkGold)" stroke-width="0.75" stroke-dasharray="2.5 3.5" stroke-opacity="0.55"/>
+  <!-- Outer antique gold frame -->
+  <circle cx="60" cy="60" r="52" fill="none" stroke="url(#mkGold)" stroke-width="2.2"/>
 
-  <!-- Subtle mirror sheen -->
-  <path d="M22 44 A42 42 0 0 1 82 22 A52 52 0 0 0 22 44 Z" fill="url(#mkSheen)"/>
+  <!-- Inner luminous mirror halo -->
+  <circle cx="60" cy="60" r="34" fill="url(#mkMirror)" stroke="url(#mkGold)" stroke-width="1.6" stroke-opacity="0.85"/>
 
-  <!-- Inner mirror rim & celestial crescent -->
-  <circle cx="60" cy="60" r="33" fill="none" stroke="url(#mkGold)" stroke-width="1.2" stroke-opacity="0.7"/>
-  <path d="M60 17 L61.6 22.4 L67 24 L61.6 25.6 L60 31 L58.4 25.6 L53 24 L58.4 22.4 Z" fill="url(#mkGold)" opacity="0.9"/>
+  <!-- Geometric crescent moon (明) embracing the clear mirror (鏡) -->
+  <path d="M 63 32 A 28 28 0 1 0 85 75 A 22.5 22.5 0 1 1 63 32 Z" fill="url(#mkGold)"/>
 
-  <!-- Minimalist traditional seal typography -->
-  <text x="60" y="69" text-anchor="middle" font-family="'Nanum Myeongjo', Georgia, serif" font-size="30" font-weight="800" fill="url(#mkGold)" letter-spacing="1">鏡</text>
+  <!-- Crisp 4-point celestial star glint (reflection) -->
+  <path d="M 73 41 L 75.8 49.2 L 84 52 L 75.8 54.8 L 73 63 L 70.2 54.8 L 62 52 L 70.2 49.2 Z" fill="#f5e6c4"/>
 
-  <!-- Bottom subtle cinnabar accent dot -->
-  <circle cx="60" cy="96" r="2.8" fill="#a8473a"/>
+  <!-- Subtle traditional cinnabar accent seal -->
+  <circle cx="60" cy="100" r="3.4" fill="#b3493a"/>
 </svg>
