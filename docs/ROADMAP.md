@@ -70,6 +70,7 @@
       - `column/gongmang-guide.html` (공망 60갑자 조견표·길공망 활용 가이드)
       - `column/gonghap-guide.html` (겉궁합보다 중요한 속궁합 4가지 기준)
 12. **남은 운영 과제:**
+    - 애드센스 승인 통과 후: `growinfra.co.kr` (그로우인프라 알림톡 전환 지원) 맞춤 제휴 배너 제작 및 `사업·직업운` 결과 하단·관련 칼럼 배치 (`rel="sponsored noopener noreferrer"`)
     - 구글 시트 `멀티링크` 탭 B열 `"개운템 1~8"` 문구·배지 정리
     - `/gas/` 백업 폴더에 사주·어필리에이트 GAS 및 스레드 자동화 GAS 코드 백업
     - 소액 결제 도입 시 `index.html` 상단 `PAID_PASS_URL`에 결제 링크 연결
