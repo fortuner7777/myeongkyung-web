@@ -961,7 +961,13 @@
 
       <div class="row g-2 mb-3">
         <div class="col-12 col-sm-7">
-          <label class="form-label" for="userDate">생년월일 (8자리)</label>
+          <div class="d-flex justify-content-between align-items-center mb-1">
+            <label class="form-label mb-0" for="userDate">생년월일 (8자리)</label>
+            <label id="leapMonthWrap" class="mk-check-label" style="min-height: 28px; display: none;" for="isLeapMonth">
+              <input type="checkbox" id="isLeapMonth" onchange="resetSajuTable()">
+              <span>윤달</span>
+            </label>
+          </div>
           <div class="birth-input-wrap">
             <input type="hidden" id="calendarType" value="solar">
             <div class="seg-toggle" role="group" aria-label="양력 음력 선택">
@@ -1406,7 +1412,7 @@
     const sajuResult = await callGasApi(data);
     if (showTable) {
       sajuBox.style.display = 'block';
-      sajuBox.innerHTML = sajuResult.html;
+      sajuBox.innerHTML = (data.dstNotice ? `<div style="font-size:0.78rem; color:#8c3b30; background:#fbf2f0; border:1px solid #f0dcd8; border-radius:6px; padding:7px 11px; margin-bottom:10px; text-align:center;">${escapeHtml(data.dstNotice)}</div>` : '') + sajuResult.html;
     }
     currentTextForAI = sajuResult.textForAI;
     currentLoadedSajuKey = key;
@@ -1419,6 +1425,10 @@
     document.querySelectorAll('.seg-btn[data-cal]').forEach(btn => {
       btn.classList.toggle('active', btn.dataset.cal === normalized);
     });
+    const leapWrap = document.getElementById('leapMonthWrap');
+    const leapChk = document.getElementById('isLeapMonth');
+    if (leapWrap) leapWrap.style.display = normalized === 'lunar' ? 'inline-flex' : 'none';
+    if (normalized !== 'lunar' && leapChk) leapChk.checked = false;
     if (!skipReset) resetSajuTable();
   }
 
@@ -1472,6 +1482,9 @@
       document.getElementById('userGender').value = localStorage.getItem('savedGender') || 'M'; 
       document.getElementById('userDate').value = localStorage.getItem('savedDate');
       if(localStorage.getItem('savedCal')) setCalendarType(localStorage.getItem('savedCal'), true);
+      if(localStorage.getItem('savedLeapMonth') === 'true' && document.getElementById('calendarType').value === 'lunar') {
+        document.getElementById('isLeapMonth').checked = true;
+      }
       if(localStorage.getItem('unknownTime') === 'true') { 
         document.getElementById('unknownTime').checked = true; 
         toggleTimeInput(); 
@@ -1566,9 +1579,10 @@
       localStorage.setItem('savedDate', document.getElementById('userDate').value); 
       localStorage.setItem('savedTime', document.getElementById('userTime').value); 
       localStorage.setItem('savedCal', document.getElementById('calendarType').value); 
+      localStorage.setItem('savedLeapMonth', document.getElementById('isLeapMonth').checked);
       localStorage.setItem('unknownTime', document.getElementById('unknownTime').checked);
     } else {
-      localStorage.removeItem('savedName'); localStorage.removeItem('savedGender'); localStorage.removeItem('savedDate'); localStorage.removeItem('savedTime'); localStorage.removeItem('savedCal'); localStorage.removeItem('unknownTime');
+      localStorage.removeItem('savedName'); localStorage.removeItem('savedGender'); localStorage.removeItem('savedDate'); localStorage.removeItem('savedTime'); localStorage.removeItem('savedCal'); localStorage.removeItem('savedLeapMonth'); localStorage.removeItem('unknownTime');
     }
   }
 
@@ -1578,16 +1592,115 @@
     if(document.getElementById('rememberMe').checked) saveUserInfo();
   }
 
+  // 역대 대한민국 서머타임(하절기 시간) 실시 기간 [시작 YYYYMMDDHHMM, 종료 YYYYMMDDHHMM)
+  const KR_DST_PERIODS = [
+    [194806010000, 194809130000],
+    [194904030000, 194909110000],
+    [195004010000, 195009100000],
+    [195105060000, 195109090000],
+    [195505050000, 195509090000],
+    [195605200000, 195609300000],
+    [195705050000, 195709220000],
+    [195805040000, 195809210000],
+    [195905030000, 195909200000],
+    [196005010000, 196009180000],
+    [198705100200, 198710110300],
+    [198805080200, 198810090300]
+  ];
+
+  function lunarToSolarYYYYMMDD(lunarStr, isLeapMonth) {
+    const ly = parseInt(lunarStr.slice(0, 4), 10);
+    const lm = parseInt(lunarStr.slice(4, 6), 10);
+    const ld = parseInt(lunarStr.slice(6, 8), 10);
+    if (!ly || lm < 1 || lm > 12 || ld < 1 || ld > 30) return null;
+    try {
+      const fmt = new Intl.DateTimeFormat('en-US', { calendar: 'chinese', timeZone: 'Asia/Seoul', year: 'numeric', month: 'numeric', day: 'numeric' });
+      const targetMonth = isLeapMonth ? `${lm}bis` : String(lm);
+      const baseUtc = Date.UTC(ly, lm - 1, ld, 3, 0, 0);
+      for (let offset = -5; offset <= 95; offset++) {
+        const dt = new Date(baseUtc + offset * 86400000);
+        const parts = fmt.formatToParts(dt);
+        let ry = '', rm = '', rd = '';
+        for (const p of parts) {
+          if (p.type === 'relatedYear' || p.type === 'year') ry = p.value;
+          else if (p.type === 'month') rm = p.value;
+          else if (p.type === 'day') rd = p.value;
+        }
+        if (parseInt(ry, 10) === ly && rm === targetMonth && parseInt(rd, 10) === ld) {
+          const sy = dt.getUTCFullYear();
+          const sm = String(dt.getUTCMonth() + 1).padStart(2, '0');
+          const sd = String(dt.getUTCDate()).padStart(2, '0');
+          return `${sy}${sm}${sd}`;
+        }
+      }
+    } catch {}
+    return null;
+  }
+
+  function applyKoreanDstIfNeeded(solarDateStr, timeStr) {
+    if (!solarDateStr || !timeStr || !/^\d{2}:\d{2}$/.test(timeStr)) return { date: solarDateStr, time: timeStr, adjusted: false };
+    const hh = parseInt(timeStr.slice(0, 2), 10);
+    const mm = parseInt(timeStr.slice(3, 5), 10);
+    const stamp = parseInt(solarDateStr, 10) * 10000 + hh * 100 + mm;
+    const inDst = KR_DST_PERIODS.some(([s, e]) => stamp >= s && stamp < e);
+    if (!inDst) return { date: solarDateStr, time: timeStr, adjusted: false };
+
+    const y = parseInt(solarDateStr.slice(0, 4), 10);
+    const m = parseInt(solarDateStr.slice(4, 6), 10);
+    const d = parseInt(solarDateStr.slice(6, 8), 10);
+    const shifted = new Date(Date.UTC(y, m - 1, d, hh, mm) - 3600000);
+    const ny = shifted.getUTCFullYear();
+    const nm = String(shifted.getUTCMonth() + 1).padStart(2, '0');
+    const nd = String(shifted.getUTCDate()).padStart(2, '0');
+    const nh = String(shifted.getUTCHours()).padStart(2, '0');
+    const nmin = String(shifted.getUTCMinutes()).padStart(2, '0');
+    return { date: `${ny}${nm}${nd}`, time: `${nh}:${nmin}`, adjusted: true };
+  }
+
   function getFormData() {
-    const name = document.getElementById('userName').value; 
+    const name = document.getElementById('userName').value.trim(); 
     const gender = document.getElementById('userGender').value; 
-    const date = document.getElementById('userDate').value; 
-    const time = document.getElementById('userTime').value; 
-    const cal = document.getElementById('calendarType').value; 
+    let date = document.getElementById('userDate').value.trim(); 
+    let time = document.getElementById('userTime').value; 
+    let cal = document.getElementById('calendarType').value; 
+    const isLeapMonth = cal === 'lunar' && document.getElementById('isLeapMonth').checked;
     const unknownTime = document.getElementById('unknownTime').checked;
     if(!name || !date || (!time && !unknownTime)) { Swal.fire('알림', '이름과 생년월일 등 기본 정보를 모두 입력해주세요.', 'warning'); return null; }
     if(date.length !== 8 || isNaN(date)) { Swal.fire('알림', '생년월일은 숫자 8자리로 입력해주세요.<br>(예: 19900731)', 'warning'); return null; }
-    return { name: name, gender: gender, date: date, time: time, calendar: cal, unknownTime: unknownTime };
+
+    let dstNotice = "";
+    // 음력 윤달 또는 서머타임 보정을 위해 양력 기준일 산출
+    if (cal === 'lunar') {
+      const convertedSolar = lunarToSolarYYYYMMDD(date, isLeapMonth);
+      if (isLeapMonth) {
+        if (!convertedSolar) {
+          Swal.fire('윤달 확인', `입력하신 ${date.slice(0,4)}년 ${parseInt(date.slice(4,6),10)}월에는 윤달이 없거나 올바르지 않은 날짜입니다.<br>윤달 체크를 해제하거나 생년월일을 다시 확인해 주세요.`, 'warning');
+          return null;
+        }
+        date = convertedSolar;
+        cal = 'solar';
+      } else if (convertedSolar && !unknownTime) {
+        // 평달 음력도 서머타임 구간 해당 여부 확인
+        const dstCheck = applyKoreanDstIfNeeded(convertedSolar, time);
+        if (dstCheck.adjusted) {
+          date = dstCheck.date;
+          time = dstCheck.time;
+          cal = 'solar';
+          dstNotice = `서머타임 실시 기간 출생으로 태어난 시간을 -1시간(${dstCheck.time}) 자동 보정했습니다.`;
+        }
+      }
+    }
+
+    if (cal === 'solar' && !unknownTime && !dstNotice) {
+      const dstRes = applyKoreanDstIfNeeded(date, time);
+      if (dstRes.adjusted) {
+        date = dstRes.date;
+        time = dstRes.time;
+        dstNotice = `서머타임 실시 기간 출생으로 태어난 시간을 -1시간(${dstRes.time}) 자동 보정했습니다.`;
+      }
+    }
+
+    return { name: name, gender: gender, date: date, time: time, calendar: cal, isLeapMonth: isLeapMonth, unknownTime: unknownTime, dstNotice: dstNotice };
   }
 
   async function callGasApi(payload) {

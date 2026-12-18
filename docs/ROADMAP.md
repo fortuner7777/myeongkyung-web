@@ -69,8 +69,11 @@
       - `column/hap-chung.html` (사주 합·충 완벽 해설 + 육충 6쌍 SVG 도표)
       - `column/gongmang-guide.html` (공망 60갑자 조견표·길공망 활용 가이드)
       - `column/gonghap-guide.html` (겉궁합보다 중요한 속궁합 4가지 기준)
-12. **남은 운영 과제:**
+12. **만세력 정밀 보정 & GAS 코드 백업 (2026-12-18 완료):**
+    - `index.html`: 역대 대한민국 서머타임(1948~1960, 1987~1988) 출생 시 **-1시간 자동 보정** 및 안내 문구 표시, 음력 선택 시 **윤달 체크박스** 표시 및 `Intl` 중국/한국 음력 달력 기반 윤달→양력 정밀 변환 적용
+    - `/gas/` 백업 폴더 구축 완료: `gas/saju_api.gs`(사주·만세력·개운템 GAS), `gas/threads_bot.gs`(스레드 24시간 자동화 GAS), `gas/README.md` (모든 API 키·토큰 마스킹 완료)
+13. **남은 운영 과제:**
     - 애드센스 승인 통과 후: `growinfra.co.kr` (그로우인프라 알림톡 전환 지원) 맞춤 제휴 배너 제작 및 `사업·직업운` 결과 하단·관련 칼럼 배치 (`rel="sponsored noopener noreferrer"`)
     - 구글 시트 `멀티링크` 탭 B열 `"개운템 1~8"` 문구·배지 정리
-    - `/gas/` 백업 폴더에 사주·어필리에이트 GAS 및 스레드 자동화 GAS 코드 백업
     - 소액 결제 도입 시 `index.html` 상단 `PAID_PASS_URL`에 결제 링크 연결
+    - 보안 권장: GAS `스레드자동등록` 원본 에디터 4행의 하드코딩된 `GEMINI_API_KEY` 및 `saveInitialToken()` 내 토큰을 `PropertiesService`로 이전 후 삭제
